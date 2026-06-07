@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "EB Garamond", serif;
+  --font-sans: "Hanken Grotesk", sans-serif;
+  
+  --color-primary: #33210d;
+  --color-secondary: #725a39;
+  --color-accent: #efe0d6;
+  --color-surface-cream: #fff8f5;
+  --color-surface-cream-low: #fff1e8;
+  --color-surface-cream-high: #f5e5dc;
+  --color-text-dark: #221a14;
+  --color-text-muted: #4e453d;
+  --color-footer-bg: #4b3621;
+  --color-footer-text: #bd9f83;
+}
+
+/* Custom animations and styling details */
+.grain-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.015;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+/* Smooth fade-in scroll transitions */
+.fade-in-section {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+}
+
+.fade-in-section.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Hide scrollbar for beauty while allowing scrolling */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Custom scroll effect */
+html {
+  scroll-behavior: smooth;
+}

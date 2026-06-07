@@ -1,0 +1,6 @@
+{
+  "name": "L'Artisan Café",
+  "description": "A refined French bakery and specialty coffee boutique experience. Explore signature menus, order artisanal items, customize coffee brews, and find cozy retreat venues.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

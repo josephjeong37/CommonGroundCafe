@@ -1,0 +1,2230 @@
+<!doctype html>
+<html lang="ko" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>L'Artisan Café | 장인의 커피와 베이커리</title>
+    
+    <!-- Google Fonts: EB Garamond (heading) & Hanken Grotesk (body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Hanken+Grotesk:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />
+    
+    <!-- Tailwind CSS Play CDN (Extremely fast, allows native config) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                beige: '#fff8f5',
+                warm: '#efe0d6',
+                lightGold: '#fedcbe',
+                gold: '#725a39',
+                espresso: '#33210d',
+                wood: '#4b3621'
+              }
+            },
+            fontFamily: {
+              serif: ['"EB Garamond"', 'serif', 'Georgia'],
+              sans: ['"Hanken Grotesk"', 'sans-serif', 'Arial']
+            }
+          }
+        }
+      }
+    </script>
+    
+    <!-- Lucide Vector Icons via CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+      /* Decorative subtle paper texture overlay */
+      .grain-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        pointer-events: none;
+        z-index: 9999;
+        opacity: 0.04;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3联%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+      }
+
+      /* Hide native page scrollbars for clean aesthetic */
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      
+      /* Subtle animations */
+      .modal-enter {
+        animation: fadeIn 0.25s ease-out forwards;
+      }
+      .drawer-enter {
+        animation: slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+      @keyframes slideInRight {
+        from { transform: translateX(100%); }
+        to { transform: translateX(0); }
+      }
+    </style>
+  </head>
+  <body class="bg-brand-beige text-brand-espresso antialiased font-sans selection:bg-[#fbdbb0] selection:text-[#765f3d]">
+    <div class="grain-overlay"></div>
+
+    <!-- HEADER & STICKY NAVBAR -->
+    <header class="sticky top-0 z-40 bg-brand-beige/90 backdrop-blur-md border-b border-brand-warm/60">
+      <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
+        <!-- Logo -->
+        <a href="#" onclick="scrollToId(event, 'home')" class="flex flex-col select-none">
+          <span class="font-serif text-xl md:text-2xl font-bold tracking-[0.2em] text-brand-espresso">L'ARTISAN</span>
+          <span class="font-sans text-[8px] tracking-[0.3em] font-extrabold uppercase text-brand-gold -mt-1">Café & Boulangerie</span>
+        </a>
+
+        <!-- Desktop Navlinks -->
+        <nav class="hidden md:flex gap-10 text-xs font-sans font-bold tracking-wider uppercase text-brand-espresso/80">
+          <a href="#story" onclick="scrollToId(event, 'story')" class="hover:text-brand-gold transition-colors">Philosophy</a>
+          <a href="#menu" onclick="scrollToId(event, 'menu')" class="hover:text-brand-gold transition-colors">Artisan Menu</a>
+          <a href="#quiz" onclick="scrollToId(event, 'quiz')" class="hover:text-brand-gold transition-colors">Pairing Game</a>
+          <a href="#seats" onclick="scrollToId(event, 'seats')" class="hover:text-brand-gold transition-colors">Sanctuary Map</a>
+          <a href="#guestbook" onclick="scrollToId(event, 'guestbook')" class="hover:text-brand-gold transition-colors">Thoughts Board</a>
+        </nav>
+
+        <!-- Right Side Shopping Bag Basket Trigger -->
+        <button
+          id="cart-trigger-btn"
+          onclick="openCart()"
+          class="relative w-11 h-11 rounded-full bg-brand-warm/35 hover:bg-brand-warm/80 transition-all flex items-center justify-center text-brand-espresso cursor-pointer"
+        >
+          <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+          <!-- Badge counter -->
+          <span
+            id="cart-count-badge"
+            class="hidden absolute -top-1 -right-1 bg-brand-gold text-brand-beige text-[9px] font-bold w-5 h-5 rounded-full flex items-center justify-center border border-white"
+          >
+            0
+          </span>
+        </button>
+      </div>
+    </header>
+
+    <main class="space-y-4 md:space-y-0">
+      <!-- 1. HERO BANNER -->
+      <section id="home" class="relative py-20 md:py-32 px-6 flex flex-col justify-center items-center text-center overflow-hidden">
+        <div class="max-w-4xl space-y-6 z-10 relative">
+          <span class="text-xs uppercase text-brand-gold tracking-[0.3em] font-sans font-bold block animate-pulse">
+            SPECIALTY SINGLE-ORIGIN & AUTHENTIC FRENCH OVEN
+          </span>
+          <h1 class="font-serif text-4xl md:text-6xl text-brand-espresso font-semibold leading-[1.25] tracking-wide max-w-3xl mx-auto">
+            고요가 머무는 일상의 정류장,<br />
+            <span class="font-serif italic text-brand-gold">라르티장 카페</span>
+          </h1>
+          <p class="font-sans text-xs md:text-sm text-brand-espresso/70 max-w-xl mx-auto leading-relaxed">
+            프랑스 이즈니 AOP 장인 크루아상의 향기와 시간이 멈춘 듯한 핸드드립 한 잔.<br />
+            바스락거리는 한지 방명록과 포근한 창가 특별석이 당신의 쉼표를 기다립니다.
+          </p>
+          <div class="pt-4 flex justify-center gap-4">
+            <a
+              href="#menu"
+              onclick="scrollToId(event, 'menu')"
+              class="bg-brand-espresso text-brand-beige py-3 px-8 text-xs font-sans font-bold tracking-widest uppercase rounded-full hover:bg-brand-wood transition-colors shadow-md"
+            >
+              오늘의 차림상
+            </a>
+            <a
+              href="#quiz"
+              onclick="scrollToId(event, 'quiz')"
+              class="border border-brand-espresso/40 hover:bg-brand-warm/30 text-brand-espresso py-3 px-8 text-xs font-sans font-bold tracking-widest uppercase rounded-full transition-colors"
+            >
+              취향 매칭하기
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. STORY / PHILOSOPHY -->
+      <section id="story" class="py-24 px-6 border-t border-brand-warm/40 bg-[#fffbf9]">
+        <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+          <!-- Illustration Box -->
+          <div class="relative rounded-2xl overflow-hidden aspect-[4/3] shadow-md border border-brand-warm">
+            <img
+              src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&q=80&w=1000"
+              alt="L'Artisan Cozy Parlour"
+              referrerpolicy="no-referrer"
+              class="w-full h-full object-cover"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-brand-espresso/70 via-transparent to-transparent flex items-end p-6">
+              <div>
+                <p class="text-brand-lightGold text-[10px] tracking-widest uppercase font-sans font-bold">The Slow Aesthetic</p>
+                <h4 class="text-white font-serif text-lg font-bold">오직 한 분을 위한 고압 저속 추출 스페셜티</h4>
+              </div>
+            </div>
+          </div>
+
+          <!-- Story Texts -->
+          <div class="space-y-6">
+            <span class="text-[10px] text-brand-gold tracking-[0.25em] font-sans font-extrabold uppercase">
+              OUR SOUL & CRAFT
+            </span>
+            <h2 class="font-serif text-3xl md:text-4xl text-brand-espresso font-semibold leading-snug">
+              빵을 굽는 온기와<br />천천히 내리는 드립의 평화
+            </h2>
+            <p class="text-xs md:text-sm text-brand-espresso/80 leading-relaxed font-sans space-y-4">
+              라르티장은 바쁜 서울의 숲에서 가장 고요함이 깊이 고인 연못과도 같습니다. 우리는 세 가지를 타협하지 않습니다. 첫째, 프랑스 정통 AOP 이즈니 버터를 가득 배양해 바삭한 종이결을 입을 때까지 오밀조밀하게 반죽해 구워낸 페이스트리들. 둘째, 매장에서 매주 선별하는 예가체프 드립의 화사한 원두. 셋째, 타인과 부딪치지 않는 충분한 좌석 간격의 특별한 안식처.
+            </p>
+            <div class="pt-2 flex items-center gap-6">
+              <div class="text-center bg-brand-warm/20 p-4 rounded-xl border border-brand-warm/60">
+                <p class="font-serif text-2xl font-black text-brand-gold">100%</p>
+                <p class="font-sans text-[10px] text-brand-espresso/60 uppercase font-bold tracking-wider mt-1">AOP Isigny Butter</p>
+              </div>
+              <div class="text-center bg-brand-warm/20 p-4 rounded-xl border border-brand-warm/60">
+                <p class="font-serif text-2xl font-black text-brand-gold">G1</p>
+                <p class="font-sans text-[10px] text-brand-espresso/60 uppercase font-bold tracking-wider mt-1">Ethiopia Specialty</p>
+              </div>
+              <div class="text-center bg-brand-warm/20 p-4 rounded-xl border border-brand-warm/60">
+                <p class="font-serif text-2xl font-black text-brand-gold">32dB</p>
+                <p class="font-sans text-[10px] text-brand-espresso/60 uppercase font-bold tracking-wider mt-1">Quiet Atmosphere</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. PREMIUM BENTO MENU SECTION -->
+      <section id="menu" class="py-24 px-6 border-t border-brand-warm/50 bg-[#fffcfb]">
+        <div class="max-w-6xl mx-auto space-y-12">
+          <!-- Text Header -->
+          <div class="text-center space-y-3">
+            <span class="text-[10px] text-brand-gold tracking-[0.25em] font-sans font-bold uppercase block">
+              SPECIALTY OVEN & BREW SELECTION
+            </span>
+            <h2 class="font-serif text-3xl md:text-4xl text-brand-espresso font-semibold">
+              라르티장 시그니처 차림상 (Premium Menu)
+            </h2>
+            <p class="font-sans text-xs text-brand-espresso/70 max-w-md mx-auto leading-relaxed">
+              장인이 구워내는 전통 불란서식 페이스트리와 향기 가득한 스페셜티 목록입니다. 각 한 잔, 한 점의 아늑함을 담아 드립니다.
+            </p>
+          </div>
+
+          <!-- Category Filters -->
+          <div class="flex justify-center flex-wrap gap-2.5 pb-2">
+            <button
+              id="filter-all"
+              onclick="filterMenu('all')"
+              class="px-5 py-2 text-[11px] font-sans font-bold uppercase tracking-wider rounded-full border border-brand-espresso bg-brand-espresso text-brand-beige transition-all duration-200 cursor-pointer"
+            >
+              전체 메뉴 (All)
+            </button>
+            <button
+              id="filter-coffee"
+              onclick="filterMenu('coffee')"
+              class="px-5 py-2 text-[11px] font-sans font-bold uppercase tracking-wider rounded-full border border-brand-warm hover:border-brand-gold bg-transparent text-brand-espresso/80 transition-all duration-200 cursor-pointer"
+            >
+              아르티장 커피
+            </button>
+            <button
+              id="filter-pastry"
+              onclick="filterMenu('pastry')"
+              class="px-5 py-2 text-[11px] font-sans font-bold uppercase tracking-wider rounded-full border border-brand-warm hover:border-brand-gold bg-transparent text-brand-espresso/80 transition-all duration-200 cursor-pointer"
+            >
+              프렌치 베이커리
+            </button>
+            <button
+              id="filter-tea"
+              onclick="filterMenu('tea')"
+              class="px-5 py-2 text-[11px] font-sans font-bold uppercase tracking-wider rounded-full border border-brand-warm hover:border-brand-gold bg-transparent text-brand-espresso/80 transition-all duration-200 cursor-pointer"
+            >
+              다실 우롱티
+            </button>
+            <button
+              id="filter-signature"
+              onclick="filterMenu('signature')"
+              class="px-5 py-2 text-[11px] font-sans font-bold uppercase tracking-wider rounded-full border border-brand-warm hover:border-brand-gold bg-transparent text-brand-espresso/80 transition-all duration-200 cursor-pointer"
+            >
+              수제 말차
+            </button>
+          </div>
+
+          <!-- Menu Bento Grid -->
+          <div id="menu-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 gap-y-10">
+            <!-- Dynamically Rendered -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. COFFEE PAIRING MATCH QUIZ -->
+      <section id="quiz" class="py-24 px-6 border-t border-brand-warm/60 bg-[#efe0d6]/30 relative rounded-2xl max-w-6xl mx-auto shadow-sm my-12">
+        <div class="max-w-4xl mx-auto bg-brand-beige border border-brand-warm rounded-2xl p-6 md:p-10 space-y-6">
+          <div class="flex items-center gap-2 text-brand-gold">
+            <i data-lucide="coffee" class="w-5 h-5"></i>
+            <span class="text-[10px] md:text-xs font-sans tracking-[0.2em] font-extrabold uppercase">
+              BARISTA COZY MATCHING GAME
+            </span>
+          </div>
+
+          <div id="quiz-flow-container">
+            <!-- Question Step Screen -->
+            <div id="quiz-question-screen" class="space-y-6">
+              <div>
+                <span id="quiz-progress" class="text-[9px] font-sans font-black text-brand-gold tracking-widest block uppercase">
+                  QUESTION 1 / 3
+                </span>
+                <h3 id="quiz-title" class="font-serif text-xl md:text-2xl text-brand-espresso font-bold mt-1">
+                  질문 들어갈 위치
+                </h3>
+                <p id="quiz-subtitle" class="font-sans text-[11px] text-brand-espresso/70 italic mt-0.5">
+                  English subtitles
+                </p>
+              </div>
+
+              <!-- Options Grid -->
+              <div id="quiz-options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Buttons will map dynamically here -->
+              </div>
+            </div>
+
+            <!-- Quiz Result Recommendations Screen -->
+            <div id="quiz-result-screen" class="hidden space-y-6 animate-fade">
+              <div class="text-center space-y-2 border-b border-brand-warm pb-5">
+                <span class="inline-block px-3 py-1 bg-[#fbdbb0] text-[#765f3d] font-sans text-[9px] uppercase font-black rounded-full tracking-widest">
+                  당신의 취향을 위한 바리스타 추천
+                </span>
+                <h3 id="result-combo-title" class="font-serif text-2xl md:text-3xl text-brand-espresso font-bold mt-1">
+                  달콤한 바닐라 빈 & 크루아상 세트
+                </h3>
+              </div>
+
+              <p id="result-combo-reason" class="font-sans text-xs md:text-sm text-brand-espresso/80 leading-relaxed text-center px-4 max-w-2xl mx-auto bg-[#fff1e8]/60 py-4 rounded-xl italic border border-brand-warm/60">
+                위로와 향기가 동시에 우아하게 감싸 안기를 바라는 당신께 따사로운 프랑스 결을 전합니다.
+              </p>
+
+              <!-- Two Matched Items -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+                <!-- Drink matched card -->
+                <div class="flex gap-4 p-4 rounded-xl bg-white border border-brand-warm/75 items-center shadow-xs">
+                  <img
+                    id="result-drink-img"
+                    src=""
+                    alt="Drink"
+                    class="w-20 h-20 rounded-lg object-cover border border-brand-warm/60"
+                  />
+                  <div>
+                    <p class="text-[9px] font-sans text-brand-gold uppercase font-black tracking-widest">DRINK MATCH</p>
+                    <h4 id="result-drink-name" class="font-serif text-sm font-bold text-brand-espresso mt-0.5">시그니처 커피</h4>
+                    <p id="result-drink-price" class="text-[11px] text-brand-gold font-sans font-bold mt-1">₩5,500</p>
+                  </div>
+                </div>
+
+                <!-- Pastry matched card -->
+                <div class="flex gap-4 p-4 rounded-xl bg-white border border-brand-warm/75 items-center shadow-xs">
+                  <img
+                    id="result-pastry-img"
+                    src=""
+                    alt="Pastry"
+                    class="w-20 h-20 rounded-lg object-cover border border-brand-warm/60"
+                  />
+                  <div>
+                    <p class="text-[9px] font-sans text-brand-gold uppercase font-black tracking-widest">PASTRY MATCH</p>
+                    <h4 id="result-pastry-name" class="font-serif text-sm font-bold text-brand-espresso mt-0.5">프레시 베이크</h4>
+                    <p id="result-pastry-price" class="text-[11px] text-brand-gold font-sans font-bold mt-1">₩4,800</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Cart Action -->
+              <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-5 border-t border-brand-warm/70">
+                <div class="flex flex-col text-center sm:text-left">
+                  <span class="text-[10px] text-brand-espresso/60 font-sans font-bold uppercase tracking-wider">
+                    🎁 12% 앙상블 페어링 행사가 (Bundle Discount)
+                  </span>
+                  <p class="flex items-center gap-2 mt-0.5 justify-center sm:justify-start">
+                    <span id="result-original-price" class="text-xs text-brand-espresso/40 line-through font-sans">
+                      ₩10,300
+                    </span>
+                    <span id="result-discounted-price" class="font-sans text-2xl font-black text-brand-espresso">
+                      ₩9,000
+                    </span>
+                  </p>
+                </div>
+
+                <div class="flex items-center gap-3 w-full sm:w-auto">
+                  <button
+                    onclick="resetQuiz()"
+                    class="flex-1 sm:flex-none py-2.5 px-5 font-sans text-xs tracking-wider border border-brand-warm text-brand-espresso/80 rounded-xl font-bold bg-white hover:bg-brand-warm/10 transition-colors"
+                  >
+                    다시 하기
+                  </button>
+                  <button
+                    id="add-match-bundle-btn"
+                    onclick="addBundleToBag()"
+                    class="flex-2 sm:flex-none min-h-[46px] py-2.5 px-7 font-sans text-xs text-white bg-brand-espresso hover:bg-brand-wood rounded-xl font-bold tracking-widest uppercase transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <i data-lucide="check" class="w-4 h-4 text-green-400 hidden" id="bundle-success-icon"></i>
+                    <span id="bundle-btn-text">번들 1-클릭 일괄 담기</span>
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. SANCTUARY SEAT LOCATOR & MAP -->
+      <section id="seats" class="py-24 px-6 border-t border-brand-warm/50 bg-[#fffcfb]">
+        <div class="max-w-6xl mx-auto space-y-12">
+          <div class="text-center space-y-3">
+            <span class="text-[10px] text-brand-gold tracking-[0.25em] font-sans font-bold uppercase block">
+              COZY RETREAT SEAT BOOKING MAP
+            </span>
+            <h2 class="font-serif text-3xl md:text-4xl text-brand-espresso font-semibold">
+              고요안락 특별 구역석 실시간 현황
+            </h2>
+            <p class="font-sans text-xs text-brand-espresso/70 max-w-md mx-auto leading-relaxed">
+              라르티장은 각 테이블마다 고유한 안락 성향을 연구하여 설계되었습니다. 바스켓에 담으실 때 가점선 예약을 지정해 드립니다.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+            <!-- Visual Seat Grid Layout Left -->
+            <div class="lg:col-span-7 bg-brand-warm/15 p-6 md:p-8 rounded-2xl border border-brand-warm space-y-6">
+              <div class="flex justify-between items-center border-b border-brand-warm/60 pb-3">
+                <h3 class="font-serif text-base text-brand-espresso font-bold flex items-center gap-2">
+                  <i data-lucide="map" class="w-4 h-4 text-brand-gold"></i>
+                  실시간 카페 내부 가든 뷰 매핑
+                </h3>
+                <div class="flex gap-4 text-[10px] uppercase font-sans font-bold tracking-wider text-brand-espresso/80">
+                  <span class="flex items-center gap-1.5">
+                    <span class="w-3 h-3 rounded-full bg-white border border-brand-warm"></span> 사용가능 (Available)
+                  </span>
+                  <span class="flex items-center gap-1.5">
+                    <span class="w-3 h-3 rounded-full bg-brand-espresso"></span> 선약완료 (Occupied)
+                  </span>
+                </div>
+              </div>
+
+              <!-- Interactive Graphical Floor Layout -->
+              <div class="grid grid-cols-2 gap-4">
+                <div
+                  id="seat-card-seat-1"
+                  onclick="selectSeatForBooking('seat-1')"
+                  class="p-5 rounded-2xl border border-brand-warm bg-white hover:border-brand-gold transition-all duration-200 cursor-pointer flex flex-col justify-between h-40 shadow-xs"
+                >
+                  <div class="space-y-1">
+                    <span class="inline-block px-2 py-0.5 bg-brand-warm/40 text-brand-gold text-[8px] font-sans tracking-widest font-bold uppercase rounded">
+                      ZONE A • Window
+                    </span>
+                    <h4 class="font-serif text-sm font-bold text-brand-espresso">창가 정원 명당</h4>
+                    <p class="font-sans text-[10px] text-brand-espresso/60 leading-tight">따스한 아침 햇살이 스며드는 최고 인기 석</p>
+                  </div>
+                  <div class="flex justify-between items-center pt-2 border-t border-brand-warm/40 text-[10px]">
+                    <span class="font-bold text-green-700">예약 가능</span>
+                    <button class="bg-brand-espresso text-white text-[9px] px-2.5 py-1 rounded-full font-bold">선택</button>
+                  </div>
+                </div>
+
+                <div
+                  id="seat-card-seat-2"
+                  onclick="selectSeatForBooking('seat-2')"
+                  class="p-5 rounded-2xl border border-brand-warm bg-white hover:border-brand-gold transition-all duration-200 cursor-pointer flex flex-col justify-between h-40 shadow-xs"
+                >
+                  <div class="space-y-1">
+                    <span class="inline-block px-2 py-0.5 bg-brand-warm/40 text-brand-gold text-[8px] font-sans tracking-widest font-bold uppercase rounded">
+                      ZONE B • Library
+                    </span>
+                    <h4 class="font-serif text-sm font-bold text-brand-espresso">참나무 서재 책상</h4>
+                    <p class="font-sans text-[10px] text-brand-espresso/60 leading-tight">황동 독서등과 세련된 고서 향기가 가득한 구역</p>
+                  </div>
+                  <div class="flex justify-between items-center pt-2 border-t border-brand-warm/40 text-[10px]">
+                    <span class="font-bold text-green-700">예약 가능</span>
+                    <button class="bg-brand-espresso text-white text-[9px] px-2.5 py-1 rounded-full font-bold">선택</button>
+                  </div>
+                </div>
+
+                <div
+                  id="seat-card-seat-3"
+                  class="p-5 rounded-2xl bg-brand-warm/30 border border-brand-warm/80 text-brand-espresso/50 flex flex-col justify-between h-40 opacity-75"
+                >
+                  <div class="space-y-1">
+                    <span class="inline-block px-2 py-0.5 bg-brand-espresso text-brand-beige text-[8px] font-sans tracking-widest font-bold uppercase rounded">
+                      ZONE C • Terrace
+                    </span>
+                    <h4 class="font-serif text-sm font-bold text-brand-espresso">햇볕 차양 테라스 소파</h4>
+                    <p class="font-sans text-[10px] text-brand-espresso/50 leading-tight">허브 향기와 바람 소리 가득한 테라스 공간</p>
+                  </div>
+                  <div class="flex justify-between items-center pt-2 border-t border-brand-warm/40 text-[10px]">
+                    <span class="font-bold text-brand-espresso">예약 완료 (민지은 님)</span>
+                    <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
+                  </div>
+                </div>
+
+                <div
+                  id="seat-card-seat-4"
+                  onclick="selectSeatForBooking('seat-4')"
+                  class="p-5 rounded-2xl border border-brand-warm bg-white hover:border-brand-gold transition-all duration-200 cursor-pointer flex flex-col justify-between h-40 shadow-xs"
+                >
+                  <div class="space-y-1">
+                    <span class="inline-block px-2 py-0.5 bg-brand-warm/40 text-brand-gold text-[8px] font-sans tracking-widest font-bold uppercase rounded">
+                      ZONE D • Attic
+                    </span>
+                    <h4 class="font-serif text-sm font-bold text-brand-espresso">2층 다락방 안락 의자</h4>
+                    <p class="font-sans text-[10px] text-brand-espresso/60 leading-tight">나직한 재즈 선율이 귓가를 스치는 다락 공간</p>
+                  </div>
+                  <div class="flex justify-between items-center pt-2 border-t border-brand-warm/40 text-[10px]">
+                    <span class="font-bold text-green-700">예약 가능</span>
+                    <button class="bg-brand-espresso text-white text-[9px] px-2.5 py-1 rounded-full font-bold">선택</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Booking panel form -->
+            <div class="lg:col-span-5 bg-brand-warm/30 p-6 md:p-8 rounded-2xl border border-brand-warm space-y-5">
+              <h3 class="font-serif text-base text-brand-espresso font-bold flex items-center gap-2 border-b border-brand-warm pb-3">
+                <i data-lucide="calendar" class="w-4 h-4 text-brand-gold"></i>
+                명당 자리 선약 요청서
+              </h3>
+
+              <div class="space-y-4">
+                <div class="space-y-1">
+                  <label class="text-[11px] font-sans tracking-tight text-brand-espresso font-bold block">
+                    선약인 성함 (Your Name)
+                  </label>
+                  <input
+                    type="text"
+                    id="booking-name"
+                    placeholder="예: 정승화"
+                    className="w-full text-xs font-sans p-3 bg-white border border-brand-warm rounded-xl focus:outline-none focus:border-brand-gold text-brand-espresso"
+                    class="w-full text-xs font-sans p-3 bg-white border border-brand-warm rounded-xl focus:outline-none focus:border-brand-gold text-brand-espresso"
+                  />
+                </div>
+
+                <div class="space-y-1">
+                  <label class="text-[11px] font-sans tracking-tight text-brand-espresso font-bold block font-bold">
+                    선택 구역 지정 (Selected retreat)
+                  </label>
+                  <div class="p-3 bg-white border border-brand-warm rounded-xl text-xs font-serif italic text-brand-espresso font-semibold" id="booking-selected-label">
+                    지도에서 원하시는 자리를 탭해 주세요.
+                  </div>
+                  <input type="hidden" id="booking-selected-id" value="" />
+                </div>
+
+                <button
+                  id="confirm-seat-btn"
+                  onclick="submitSeatBooking()"
+                  class="w-full min-h-[44px] bg-brand-espresso text-brand-beige hover:bg-brand-wood font-sans text-xs font-bold tracking-widest uppercase rounded-xl transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <i data-lucide="send" class="w-4 h-4"></i>
+                  안식처 즉시 선약하기
+                </button>
+                
+                <div id="booking-success-toast" class="hidden bg-emerald-50 border border-emerald-200 p-3 rounded-lg flex items-center gap-2 text-emerald-800 text-[11px] font-sans font-medium">
+                  <i data-lucide="sparkles" class="w-4 h-4 text-emerald-600 animate-spin"></i>
+                  자리가 성공적으로 선약되었습니다! 주문 시 영수증에 전사됩니다.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. GUESTBOOK -->
+      <section id="guestbook" class="py-24 px-6 border-t border-brand-warm/60 bg-brand-beige">
+        <div class="max-w-6xl mx-auto space-y-12">
+          <!-- Text header -->
+          <div class="text-center space-y-3">
+            <span class="text-[10px] text-brand-gold tracking-[0.25em] font-sans font-bold uppercase block">
+              A GENTLE RECORD OF VISITS
+            </span>
+            <h2 class="font-serif text-3xl md:text-4xl text-brand-espresso font-semibold">
+              고요한 생각의 기록 (Quiet Thoughts Guestbook)
+            </h2>
+            <p class="font-sans text-xs text-brand-espresso/70 max-w-md mx-auto leading-relaxed">
+              라르티장에서 머물렀던 평화롭고 그윽했던 정적에 대한 기억을 한 줄 깃털 펜으로 남겨주세요.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+            <!-- Left inputs panel -->
+            <div class="lg:col-span-4 bg-brand-warm/25 p-6 rounded-2xl border border-brand-warm/80 space-y-6">
+              <h3 class="font-serif text-base text-brand-espresso font-bold flex items-center gap-2 border-b border-brand-warm pb-3">
+                <i data-lucide="pen-tool" class="w-4 h-4 text-brand-gold"></i>
+                생각 남기기
+              </h3>
+
+              <div class="space-y-4">
+                <div class="space-y-1">
+                  <label class="text-[11px] font-sans tracking-tight text-brand-espresso/80 font-bold block">
+                    방문자 이름 (Name)
+                  </label>
+                  <input
+                    type="text"
+                    id="guest-name"
+                    maxlength="15"
+                    placeholder="예: 민정수"
+                    class="w-full text-xs font-sans p-3 bg-white border border-brand-warm rounded-xl focus:outline-none focus:border-brand-gold text-brand-espresso"
+                  />
+                </div>
+
+                <div class="space-y-1">
+                  <label class="text-[11px] font-sans tracking-tight text-brand-espresso/80 font-bold block">
+                    아늑함 만족도 (Cozy Vibe Rate)
+                  </label>
+                  <div class="flex gap-1.5 align-middle select-none">
+                    <button type="button" onclick="setGuestbookStar(1)" class="p-1 cursor-pointer hover:scale-110 transition-transform focus:outline-none"><i data-lucide="star" class="w-4.5 h-4.5 text-brand-gold fill-brand-gold" id="gstar-1"></i></button>
+                    <button type="button" onclick="setGuestbookStar(2)" class="p-1 cursor-pointer hover:scale-110 transition-transform focus:outline-none"><i data-lucide="star" class="w-4.5 h-4.5 text-brand-gold fill-brand-gold" id="gstar-2"></i></button>
+                    <button type="button" onclick="setGuestbookStar(3)" class="p-1 cursor-pointer hover:scale-110 transition-transform focus:outline-none"><i data-lucide="star" class="w-4.5 h-4.5 text-brand-gold fill-brand-gold" id="gstar-3"></i></button>
+                    <button type="button" onclick="setGuestbookStar(4)" class="p-1 cursor-pointer hover:scale-110 transition-transform focus:outline-none"><i data-lucide="star" class="w-4.5 h-4.5 text-brand-gold fill-brand-gold" id="gstar-4"></i></button>
+                    <button type="button" onclick="setGuestbookStar(5)" class="p-1 cursor-pointer hover:scale-110 transition-transform focus:outline-none"><i data-lucide="star" class="w-4.5 h-4.5 text-brand-gold fill-brand-gold" id="gstar-5"></i></button>
+                    <span id="star-score-label" class="text-[11px] font-sans text-brand-gold font-bold ml-2 self-center">5점</span>
+                  </div>
+                  <input type="hidden" id="guest-star-rating" value="5" />
+                </div>
+
+                <div class="space-y-1">
+                  <label class="text-[11px] font-sans tracking-tight text-brand-espresso/80 font-bold block">
+                    차분한 기록 (Your Thoughts)
+                  </label>
+                  <textarea
+                    id="guest-content"
+                    rows="4"
+                    maxlength="150"
+                    placeholder="커피의 맛이나 라르티장에서 느끼셨던 평안을 조용히 적어주세요."
+                    class="w-full text-xs font-sans p-3 bg-white border border-brand-warm rounded-xl focus:outline-none focus:border-brand-gold text-brand-espresso resize-none leading-relaxed"
+                  ></textarea>
+                </div>
+
+                <button
+                  onclick="submitGuestbookNote()"
+                  class="w-full min-h-[44px] bg-brand-espresso text-brand-beige hover:bg-brand-wood font-sans text-xs font-bold tracking-widest uppercase rounded-xl transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <i data-lucide="send" class="w-4 h-4"></i>
+                  생각 한지판에 흘려보내기
+                </button>
+              </div>
+            </div>
+
+            <!-- Right list scrollable panel -->
+            <div class="lg:col-span-8">
+              <div id="guestbook-list" class="grid grid-cols-1 md:grid-cols-2 gap-6 max-h-[520px] overflow-y-auto pr-3 border-l border-brand-warm/40 pl-0 md:pl-6 no-scrollbar">
+                <!-- Notes will insert dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER SYSTEM -->
+    <footer class="bg-brand-wood text-brand-warm/75 py-20 px-6 relative border-t border-brand-espresso">
+      <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12">
+        <div class="md:col-span-2 space-y-4">
+          <h2 class="font-serif text-2xl md:text-3xl text-[#fedcbe] tracking-[0.15em] font-semibold">
+            L&apos;ARTISAN CAFÉ
+          </h2>
+          <p class="font-sans text-xs leading-relaxed max-w-sm text-brand-warm/60">
+            우리는 일상 속에서 잠시 멈추고 깊은 숨을 고를 수 있는 공감각적 침묵을 창조합니다. 프랑스 공증 AOP 버터와 정밀한 드립으로 한 잔의 안식을 선사하겠습니다.
+          </p>
+        </div>
+
+        <div class="space-y-4">
+          <h5 class="text-[10px] tracking-[0.25em] font-sans font-black text-brand-lightGold uppercase">
+            NAVIGATION
+          </h5>
+          <ul class="space-y-2.5 font-sans text-xs">
+            <li><a href="#home" onclick="scrollToId(event, 'home')" class="hover:text-white transition-colors">Daily Spec</a></li>
+            <li><a href="#story" onclick="scrollToId(event, 'story')" class="hover:text-white transition-colors">Our Philosophy</a></li>
+            <li><a href="#menu" onclick="scrollToId(event, 'menu')" class="hover:text-white transition-colors">Premium Baking</a></li>
+            <li><a href="#seats" onclick="scrollToId(event, 'seats')" class="hover:text-white transition-colors">Sanctuary Booking</a></li>
+          </ul>
+        </div>
+
+        <div class="space-y-4">
+          <h5 class="text-[10px] tracking-[0.25em] font-sans font-black text-brand-lightGold uppercase">
+            CONNECT WITH US
+          </h5>
+          <div class="flex gap-3">
+            <button
+              onclick="copyShareLink(event)"
+              class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-white/10 hover:text-white text-brand-lightGold transition-colors cursor-pointer"
+              title="링크 주소 복사"
+            >
+              <i data-lucide="share-2" class="w-4 h-4"></i>
+            </button>
+            <a
+              href="mailto:mascotchurch@gmail.com"
+              class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-white/10 hover:text-white text-brand-lightGold transition-colors"
+              title="이메일 문의"
+            >
+              <i data-lucide="mail" class="w-4 h-4"></i>
+            </a>
+          </div>
+          <p class="text-[9px] font-sans text-brand-warm/40">
+            Inquiries: mascotchurch@gmail.com
+          </p>
+        </div>
+      </div>
+
+      <div class="max-w-6xl mx-auto pt-8 mt-12 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4 text-[10px] font-sans text-brand-warm/40">
+        <p>© 2026 L'ARTISAN CAFÉ. All rights reserved.</p>
+        <div class="flex gap-6">
+          <a href="#" class="hover:underline">Privacy Policy</a>
+          <a href="#" class="hover:underline">Terms of Service</a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- MOBILE BOTTOM NAVIGATION BAR -->
+    <nav class="md:hidden fixed bottom-0 left-0 w-full z-45 flex justify-around items-center px-4 pb-4 pt-2.5 bg-brand-beige shadow-[0_-4px_25px_rgba(75,54,33,0.12)] border-t border-brand-warm rounded-t-2xl">
+      <a
+        href="#home"
+        onclick="scrollToId(event, 'home')"
+        class="flex flex-col items-center justify-center gap-1 py-1 px-3.5 rounded-full text-brand-espresso transition-colors text-center"
+        id="mnav-home"
+      >
+        <i data-lucide="home" class="w-4.5 h-4.5"></i>
+        <span class="text-[9px] font-bold font-sans">Home</span>
+      </a>
+
+      <a
+        href="#menu"
+        onclick="scrollToId(event, 'menu')"
+        class="flex flex-col items-center justify-center gap-1 py-1 px-3.5 rounded-full text-brand-espresso transition-colors text-center"
+        id="mnav-menu"
+      >
+        <i data-lucide="coffee" class="w-4.5 h-4.5"></i>
+        <span class="text-[9px] font-bold font-sans">Menu</span>
+      </a>
+
+      <a
+        href="#seats"
+        onclick="scrollToId(event, 'seats')"
+        class="flex flex-col items-center justify-center gap-1 py-1 px-3.5 rounded-full text-brand-espresso transition-colors text-center"
+        id="mnav-seats"
+      >
+        <i data-lucide="map-pin" class="w-4.5 h-4.5"></i>
+        <span class="text-[9px] font-bold font-sans">Find Us</span>
+      </a>
+
+      <button
+        onclick="openCart()"
+        class="flex flex-col items-center justify-center gap-1 py-1 px-3.5 rounded-full text-brand-espresso transition-colors relative text-center cursor-pointer"
+      >
+        <span class="relative">
+          <i data-lucide="shopping-bag" class="w-4.5 h-4.5"></i>
+          <span
+            id="mobile-cart-badge"
+            class="hidden absolute -top-1.5 -right-1.5 bg-brand-gold text-brand-beige text-[8px] font-bold w-4 h-4 rounded-full flex items-center justify-center border border-white"
+          >
+            0
+          </span>
+        </span>
+        <span class="text-[9px] font-bold font-sans">Cart</span>
+      </button>
+    </nav>
+
+
+    <!-- --- MODALS & DRAWERS --- -->
+
+    <!-- I. COFFEE DRINK / PASTRY CUSTOMIZER MODAL -->
+    <div id="customizer-modal" class="hidden fixed inset-0 z-100 flex items-center justify-center p-4">
+      <!-- Backdrop click -->
+      <div class="absolute inset-0 bg-brand-espresso/60 backdrop-blur-xs cursor-pointer" onclick="closeCustomizer()"></div>
+      
+      <!-- Content Panel -->
+      <div class="relative bg-brand-beige w-full max-w-lg rounded-2xl border border-brand-warm shadow-2xl p-6 overflow-hidden flex flex-col max-h-[90vh] modal-enter">
+        <div class="flex justify-between items-start border-b border-brand-warm pb-3.5">
+          <div>
+            <span class="text-[10px] uppercase font-sans tracking-widest text-brand-gold font-bold block" id="m-caps-tag">SIGNATURE DRINK</span>
+            <h3 class="font-serif text-lg md:text-xl font-bold text-brand-espresso" id="m-name">시그니처 바닐라 빈 에스프레소</h3>
+            <span class="text-[10px] text-brand-espresso/60 font-sans italic" id="m-name-en">Signature Madagascan Vanilla Bean</span>
+          </div>
+          <button onclick="closeCustomizer()" class="p-1 hover:bg-brand-warm/60 rounded-full transition-colors cursor-pointer text-brand-espresso/70"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+
+        <!-- Scrollable Options Area -->
+        <div class="flex-1 overflow-y-auto py-5 space-y-6 pr-1 no-scrollbar text-xs">
+          <!-- Main description -->
+          <p class="text-[11px] text-brand-espresso/75 leading-relaxed bg-[#fff1e8]/45 p-3 rounded-xl border border-brand-warm/40" id="m-desc">
+            마다가스카르 천연 바닐라 빈을 직접 다듬어 수제로 졸인 포근한 거품 가득 수제 라떼.
+          </p>
+
+          <input type="hidden" id="m-item-id" value="" />
+
+          <!-- Selection: Temperature -->
+          <div id="m-opt-temp-wrapper" class="space-y-2">
+            <span class="text-[10px] font-sans font-black tracking-wider uppercase text-brand-espresso/60 block">1. 맛의 온도 (Temperature)</span>
+            <div class="grid grid-cols-2 gap-2" id="m-temp-group">
+              <!-- Rendered Dynamically -->
+            </div>
+          </div>
+
+          <!-- Selection: Sweetness -->
+          <div id="m-opt-sweet-wrapper" class="space-y-2 hidden">
+            <span class="text-[10px] font-sans font-black tracking-wider uppercase text-brand-espresso/60 block">2. 감미 농도 (Sweetness)</span>
+            <div class="grid grid-cols-3 gap-2" id="m-sweet-group">
+              <!-- Rendered Dynamically -->
+            </div>
+          </div>
+
+          <!-- Selection: Milk Choice -->
+          <div id="m-opt-milk-wrapper" class="space-y-2 hidden">
+            <span class="text-[10px] font-sans font-black tracking-wider uppercase text-brand-espresso/60 block">3. 원유 대체제 변경 (Dairy Substitute)</span>
+            <div class="grid grid-cols-3 gap-2" id="m-milk-group">
+              <!-- Rendered Dynamically -->
+            </div>
+          </div>
+
+          <!-- Selection: Extras checkboxes -->
+          <div id="m-opt-extras-wrapper" class="space-y-2.5">
+            <span class="text-[10px] font-sans font-black tracking-wider uppercase text-brand-espresso/60 block">4. 맞춤 에센스 가미 (Artisanal Extras)</span>
+            <div class="space-y-2" id="m-extras-checkboxes">
+              <!-- Rendered Dynamically -->
+            </div>
+          </div>
+
+          <!-- Special Note input -->
+          <div class="space-y-2">
+            <span class="text-[10px] font-sans font-black tracking-wider uppercase text-brand-espresso/60 block">5. 장인께 드리는 특별 요망사항</span>
+            <input
+              type="text"
+              id="m-note"
+              placeholder="예: 컵 가득 크림 올려달라, 시나몬 가루 적게 등"
+              class="w-full text-xs font-sans p-3 bg-white border border-brand-warm rounded-xl focus:outline-none focus:border-brand-gold text-brand-espresso"
+            />
+          </div>
+
+          <!-- Formulations count select -->
+          <div class="flex items-center justify-between bg-brand-warm/25 p-4 rounded-xl border border-brand-warm/60">
+            <span class="text-[10.5px] font-sans font-extrabold text-brand-espresso uppercase">주문 수량 (Order Quantity)</span>
+            <div class="flex items-center gap-3">
+              <button onclick="changeModalQty(-1)" class="w-7 h-7 bg-white rounded border border-brand-warm flex items-center justify-center font-bold text-brand-espresso">-</button>
+              <span id="m-qty" class="w-6 text-center font-bold font-serif text-sm">1</span>
+              <button onclick="changeModalQty(1)" class="w-7 h-7 bg-white rounded border border-brand-warm flex items-center justify-center font-bold text-brand-espresso">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer Pricing and adding -->
+        <div class="border-t border-brand-warm pt-4 flex items-center justify-between">
+          <div>
+            <span class="text-[9px] text-[#4e453d] font-sans font-bold uppercase block">총합 금액 (Single-item price)</span>
+            <p class="font-serif text-xl font-bold text-brand-espresso"><span id="m-total-price">₩5,500</span></p>
+          </div>
+          <button
+            onclick="addCustomizedToBag()"
+            class="min-h-[44px] bg-brand-espresso hover:bg-brand-wood text-brand-beige py-2.5 px-6 rounded-xl font-sans text-xs font-bold tracking-widest uppercase transition-colors"
+          >
+            바스켓에 추가하기
+          </button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- II. PORT CLOSURE CART DRAWERS -->
+    <div id="cart-drawer" class="hidden fixed inset-0 z-100 flex justify-end">
+      <!-- Backdrop click -->
+      <div class="absolute inset-0 bg-brand-espresso/50 backdrop-blur-xs cursor-pointer" onclick="closeCart()"></div>
+
+      <!-- Drawer Content -->
+      <div class="relative w-full max-w-md bg-brand-beige h-full shadow-2xl flex flex-col justify-between border-l border-brand-warm/80 z-10 drawer-enter">
+        
+        <!-- Header -->
+        <div class="p-6 border-b border-brand-warm flex justify-between items-center bg-brand-beige">
+          <div class="flex items-center gap-2">
+            <i data-lucide="shopping-bag" class="w-5 h-5 text-brand-gold"></i>
+            <h3 class="font-serif text-lg text-brand-espresso font-bold" id="drawer-title-main">
+              귀한 주문 바스켓 (Cart Bag)
+            </h3>
+          </div>
+          <button onclick="closeCart()" class="p-1.5 rounded-full hover:bg-brand-warm/60 text-brand-espresso transition-colors cursor-pointer">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Scroll list -->
+        <div class="flex-1 overflow-y-auto p-6 no-scrollbar" id="drawer-scroll-body">
+          <!-- Dynamically switches based on whether receipt or list -->
+        </div>
+
+        <!-- Bottom pricing computations -->
+        <div id="drawer-billing-footer" class="p-6 bg-[#f5e5dc]/50 border-t border-brand-warm space-y-4">
+          <!-- Dine-in selection toggles -->
+          <div class="flex gap-2">
+            <button
+              id="dine-toggle-dine"
+              onclick="setDineIn(true)"
+              class="flex-1 py-2.5 rounded-xl text-[10.5px] font-sans tracking-tight font-bold flex items-center justify-center gap-1.5 border transition-all cursor-pointer bg-brand-espresso text-brand-beige border-brand-espresso"
+            >
+              🏡 매장 식사 (Dine-In)
+            </button>
+            <button
+              id="dine-toggle-go"
+              onclick="setDineIn(false)"
+              class="flex-1 py-2.5 rounded-xl text-[10.5px] font-sans tracking-tight font-bold flex items-center justify-center gap-1.5 border transition-all cursor-pointer bg-white border-brand-warm text-brand-espresso"
+            >
+              🎒 포장하기 (To-Go)
+            </button>
+          </div>
+
+          <!-- Billing Details -->
+          <div class="space-y-1.5 text-xs font-sans text-brand-espresso/80">
+            <div class="flex justify-between">
+              <span>선택 메뉴 합계:</span>
+              <span class="font-sans font-bold" id="bill-subtotal">₩0</span>
+            </div>
+            <div class="flex justify-between">
+              <span>식기 관리 및 세금 (VAT 10% 일괄 포함):</span>
+              <span class="font-sans font-bold" id="bill-tax">₩0</span>
+            </div>
+            <div class="hidden justify-between text-yellow-800 font-semibold" id="bill-package-wrapper">
+              <span>친환경 분해 패키징 요금:</span>
+              <span>+₩500</span>
+            </div>
+            <div class="flex justify-between text-[#854d0e] bg-amber-50 p-2 rounded border border-amber-100 font-sans text-[10px] hidden" id="reserved-seat-banner">
+              <span class="flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5"></i> 지정 식사 안식석:</span>
+              <strong id="bill-seat-label">Window Nook 명당 지정</strong>
+            </div>
+
+            <div class="flex justify-between text-sm font-bold text-brand-espresso pt-3 border-t border-brand-warm/60 mt-3">
+              <span>총 결제 예상금액:</span>
+              <span class="font-sans text-lg font-black text-brand-espresso" id="bill-total">₩0</span>
+            </div>
+          </div>
+
+          <!-- Main action trigger -->
+          <button
+            id="checkout-confirm-btn"
+            onclick="triggerCheckout()"
+            class="w-full min-h-[48px] bg-brand-espresso hover:bg-brand-wood text-white rounded-full text-xs font-sans font-bold tracking-widest uppercase transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
+          >
+            장인께 제조 요청하기
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- FLOATING MICRO TOAST NOTIFICATION -->
+    <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-100 w-max pointer-events-none p-1">
+      <div class="bg-brand-espresso/95 backdrop-blur px-5 py-3 rounded-xl shadow-lg border border-brand-warm/50 text-brand-beige text-[11px] font-sans font-bold text-center flex items-center gap-2 animate-bounce">
+        <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i>
+        <span id="toast-text">✨ 장인의 특선 에스프레소가 장바구니에 담겼습니다.</span>
+      </div>
+    </div>
+
+
+    <!-- --- MODULES / STATE MANAGEMENT SCRIPTS --- -->
+    <script>
+      // --- REUSED DATA STRUCTURES ---
+      const MENU_ITEMS = [
+        {
+          id: 'espresso',
+          name: '시그니처 에스프레소',
+          nameEn: 'Signature Espresso',
+          description: '깊은 초콜릿의 풍미와 부드러운 산미가 조화를 이루는 라르티장만의 자체 블렌딩 원두로 추출한 시그니처 에스프레소입니다.',
+          descriptionEn: 'Arisanal blend with heavy chocolate, roasted almond notes, and a velvety dense amber-colored zested crema.',
+          price: 5500,
+          category: 'coffee',
+          tag: 'Best Seller',
+          image: 'https://images.unsplash.com/photo-1510707577719-eaec739d2540?auto=format&fit=crop&q=80&w=600',
+          options: {
+            temperatures: ['Hot'],
+            sweetnessLevels: ['Sugar-free', 'Less sweet', 'Standard'],
+            extras: [{ name: 'Espresso Extra Shot', price: 1000 }, { name: 'Artisan Rich Cream Topping', price: 800 }]
+          }
+        },
+        {
+          id: 'hand-drip',
+          name: '핸드드립 커피 (에티오피아 예가체프)',
+          nameEn: 'Ethiopia Yirgacheffe Hand Drip',
+          description: '매주 다른 산지의 스페셜티 원두를 바리스타가 직접 정성껏 내려 꽃향기와 화사한 산미를 선사합니다.',
+          descriptionEn: 'Pour-over specialty single-origin with delicate notes of jasmine, bright bergamot, and a clean honey-like finish.',
+          price: 7500,
+          category: 'coffee',
+          tag: 'Barista Choice',
+          origin: 'Ethiopia G1 Kochere',
+          image: 'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&q=80&w=600',
+          options: {
+            temperatures: ['Hot', 'Iced'],
+            extras: []
+          }
+        },
+        {
+          id: 'vanilla-latte',
+          name: '바닐라 빈 라떼',
+          nameEn: 'Madagascan Vanilla Bean Latte',
+          description: '마다가스카르산 유기농 바닐라 빈을 직접 끓여 만든 수제 시럽으로 우아하고 깊은 향과 달콤함을 더했습니다.',
+          descriptionEn: 'Velvety espresso paired with slow-cooked organic Madagascar vanilla pod syrup and rich micro-foamed milk.',
+          price: 6800,
+          category: 'coffee',
+          image: 'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?auto=format&fit=crop&q=80&w=600',
+          options: {
+            temperatures: ['Hot', 'Iced'],
+            sweetnessLevels: ['Sugar-free', 'Less sweet', 'Standard', 'Extra sweet'],
+            milkTypes: ['Whole Milk', 'Oat Milk', 'Almond Milk'],
+            extras: [{ name: 'Espresso Shot', price: 1000 }, { name: 'Vanilla Bean Drizzle', price: 500 }]
+          }
+        },
+        {
+          id: 'croissant',
+          name: '프레시 버터 크루아상',
+          nameEn: 'Fresh Butter Croissant',
+          description: '프랑스산 AOP 이즈니 버터를 사용하여 겹겹이 살아있는 바삭함과 입안 가득 고소함이 일품인 대표 페이스트리입니다.',
+          descriptionEn: 'Flaky French pastry baked daily with certified AOP Isigny butter, boasting golden crispy paper layers and a moist, buttery interior.',
+          price: 4800,
+          category: 'pastry',
+          tag: 'Freshly Baked',
+          image: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&q=80&w=600',
+          options: {
+            temperatures: ['Hot'], 
+            extras: [{ name: 'Premium Butter Slice', price: 500 }, { name: 'Artisanal Fig Jam', price: 1000 }]
+          }
+        },
+        {
+          id: 'pain-chocolat',
+          name: '뺑 오 쇼콜라',
+          nameEn: 'Valrhona Pain au Chocolat',
+          description: '달콤쌉싸름한 고품격 발로나 초콜릿 스틱 두 줄을 감싸 구워낸 버터의 풍미 가득한 프랑스 전통 초코 빵입니다.',
+          descriptionEn: 'Decadent multi-layered French laminated dough rolling up two rich sticks of genuine Valrhona dark chocolate.',
+          price: 5400,
+          category: 'pastry',
+          tag: 'Freshly Baked',
+          image: 'https://images.unsplash.com/photo-1608198093002-ad4e005484ec?auto=format&fit=crop&q=80&w=600',
+          options: {
+            temperatures: ['Hot'],
+            extras: [{ name: 'Whipped Valrhona ganache', price: 1200 }]
+          }
+        },
+        {
+          id: 'peach-oolong',
+          name: '피치 블랑 우롱 티',
+          nameEn: 'White Peach Blanc Oolong',
+          description: '맑고 고운 대만 아리산 하이 마운틴 우롱 찻잎에 향긋한 백도 원액 조각을 블렌딩하여 우아한 차의 선율을 전달합니다.',
+          descriptionEn: 'Premium high-mountain Taiwanese Arisan Oolong cold-steeped with delicate white peach nectar and organic dried peach bits.',
+          price: 7200,
+          category: 'tea',
+          tag: 'Seasonal Special',
+          image: 'https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&q=80&w=600',
+          options: {
+            temperatures: ['Hot', 'Iced'],
+            sweetnessLevels: ['Sugar-free', 'Less sweet', 'Standard'],
+            extras: [{ name: 'Aromatic Honey Stirrer', price: 500 }]
+          }
+        },
+        {
+          id: 'matcha-einspanner',
+          name: '제주 유기농 말차 아인슈페너',
+          nameEn: 'Jeju Organic Matcha Einspänner',
+          description: '청정 제주에서 차광 재배한 유기농 말차 라떼 위에 갓 내린 더치커피의 풍미와 수제 생크림을 올린 장인의 음료입니다.',
+          descriptionEn: 'A luxury trifecta of vibrant hand-whisked organic Jeju Island matcha, slow-drip cold brew, and dynamic sweet salted-cream topper.',
+          price: 7300,
+          category: 'signature',
+          tag: 'Limited Offer',
+          image: 'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?auto=format&fit=crop&q=80&w=600',
+          options: {
+            temperatures: ['Iced'],
+            sweetnessLevels: ['Less sweet', 'Standard'],
+            milkTypes: ['Whole Milk', 'Oat Milk'],
+            extras: [{ name: 'Extra Matcha Powder Dust', price: 300 }]
+          }
+        },
+        {
+          id: 'lemon-madeleine',
+          name: '진저 레몬 티 그린 글레이즈 마들렌',
+          nameEn: 'Ginger Lemon & Matcha Glazed Madeleine',
+          description: '상큼한 국산 레몬 즙과 부드럽게 다듬은 생강 진액을 마들렌 반죽에 더해 깊은 향과 매끄러운 단맛을 표현했습니다.',
+          descriptionEn: 'Traditional shell-shaped French sponge with hand-grated fresh ginger zest, zesty lemon juice syrup brush, and organic honey hint.',
+          price: 3600,
+          category: 'pastry',
+          image: 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&q=80&w=600',
+          options: {
+            temperatures: ['Hot'],
+            extras: [{ name: 'Lemon Curd Dip', price: 800 }]
+          }
+        }
+      ];
+
+      const INITIAL_SEATS = [
+        { id: 'seat-1', name: 'The Bay Window Nook (창가 정원 명당)', type: 'Window Nook', cozyPoints: '따스한 아침 햇살이 정원 배경으로 스며드는 구석 명당.', status: 'available' },
+        { id: 'seat-2', name: 'The Quiet Oak Library (참나무 서재 책상)', type: 'Library Alcove', cozyPoints: '가벼운 황동 독서등과 고서 냄새가 마음의 안정을 가져다주는 서재 구역.', status: 'available' },
+        { id: 'seat-3', name: 'The Sunlight Terrace Sofa (햇볕 차양 테라스 소파)', type: 'Garden Terrace', cozyPoints: '허브 향기와 바람 소리를 들으며 쉴 수 있는 소파.', status: 'reserved', reservedBy: '민지은 님' },
+        { id: 'seat-4', name: 'The Mezzanine Fireplace Couch (2층 다락방 안락 의자)', type: 'Mezzanine Lounge', cozyPoints: '재즈 선율이 낮게 가라앉는 클래식하고 아늑한 2층 다락방 의자.', status: 'available' }
+      ];
+
+      const INITIAL_GUESTBOOK = [
+        { id: 'note-1', author: '안소민', content: '주말 아침에 크루아상 한 입 베어 물고 예가체프 마시면 정말 평화로워요. 바쁜 일상 중에 찾은 보석 같은 비밀의 화원입니다.', date: '2026. 06. 03', cozyVibeRating: 5 },
+        { id: 'note-2', author: 'Julian Kim', content: 'Love the Madagascan Vanilla Latte with Oat milk! Soft sweetness, lovely interior, very friendly people.', date: '2026. 05. 28', cozyVibeRating: 5 },
+        { id: 'note-3', author: '이영후', content: '서재 구역에서 도서 한 권과 한 잔 들며 독서하기 최적입니다. 바리스타분들이 굉장히 세련되고 친절하십니다.', date: '2026. 05. 15', cozyVibeRating: 4 }
+      ];
+
+      const MATCH_QUIZ = [
+        {
+          id: 1,
+          question: '지금 당신 마음의 날씨는 어떤가요?',
+          questionEn: 'What is the current emotional weather of your mind?',
+          options: [
+            { text: '차분하게 정돈된 평온함', textEn: 'An elegantly quiet, calm breeze', pointsFor: 'espresso' },
+            { text: '약간의 고단함과 감미로운 위로', textEn: 'Slight exhaust waiting for sweet comfort', pointsFor: 'croissant' },
+            { text: '새로운 생각들을 향한 설렘', textEn: 'Creative sparks yearning for exploration', pointsFor: 'matcha-einspanner' },
+            { text: '나를 담담히 비워내는 사색', textEn: 'Deep philosophical, quiet contemplation', pointsFor: 'hand-drip' }
+          ]
+        },
+        {
+          id: 2,
+          question: '가장 갈구하는 미각의 깊이는 무엇인가요?',
+          questionEn: 'Which flavor profile sings to your palette right now?',
+          options: [
+            { text: '다크 초코풍의 짙고 고소함', textEn: 'Intense and bittersweet (dark cacao)', pointsFor: 'espresso' },
+            { text: '화사하고 꽃잎 같은 산미', textEn: 'Bright and refreshingly floral (orchard fruits)', pointsFor: 'peach-oolong' },
+            { text: '부드럽고 크리미한 단맛', textEn: 'Soft, yummy, and vanilla sweet', pointsFor: 'vanilla-latte' },
+            { text: '담백하면서 풍성한 고소함', textEn: 'Pure, rich, and lamination-crisp toastiness', pointsFor: 'croissant' }
+          ]
+        },
+        {
+          id: 3,
+          question: '원하시는 안식의 동행 형태는 무엇인가요?',
+          questionEn: 'What is your absolute favorite form of café companionship?',
+          options: [
+            { text: '마음에 드는 고전 책 한 권과 나홀로', textEn: 'A thick paper novel in absolute solitude', pointsFor: 'hand-drip' },
+            { text: '동반인과의 나직하고 조용한 귓속말', textEn: 'Low whisper conversations with a beloved friend', pointsFor: 'vanilla-latte' },
+            { text: '커피잔을 잡고 일기장에 수작업 기록하기', textEn: 'Scribbling drafts with a pencil on heavy paper', pointsFor: 'matcha-einspanner' },
+            { text: '아무것도 하지 않고 창밖 풀잎 멍때리기', textEn: 'Staring peacefully at leaves dancing in the wind', pointsFor: 'croissant' }
+          ]
+        }
+      ];
+
+
+      // --- GLOBAL STATE ---
+      let cart = [];
+      let activeCategory = 'all';
+      let selectedSeatId = '';
+      let activeGuestbookStar = 5;
+      let guestbookNotes = [...INITIAL_GUESTBOOK];
+      
+      // Quiz State
+      let currentQuestionIdx = 0;
+      let quizScores = {};
+      let recommendedBundle = null;
+
+      // Seating State
+      let dynamicSeats = [...INITIAL_SEATS];
+      let reservedSeatName = ''; // To show in Dine-in
+
+      // Customizer State
+      let activeTemp = '';
+      let activeSweet = '';
+      let activeMilk = '';
+      let activeExtras = [];
+      let customizerQty = 1;
+
+
+      // --- INITIALIZE & START ---
+      window.addEventListener('DOMContentLoaded', () => {
+        renderMenu();
+        renderGuestbook();
+        renderQuizQuestion();
+        renderSeatsLayout();
+        updateCartBadge();
+        
+        // Initializing Lucide icons
+        lucide.createIcons();
+      });
+
+      // Smooth scroll helper
+      function scrollToId(event, id) {
+        event.preventDefault();
+        const target = document.getElementById(id);
+        if (target) {
+          window.scrollTo({
+            top: target.offsetTop - 80,
+            behavior: 'smooth'
+          });
+        }
+        
+        // Update styling active navigations
+        document.querySelectorAll('nav a').forEach(a => {
+          a.classList.remove('text-brand-gold');
+        });
+        const activeNav = event.target;
+        if (activeNav) {
+          activeNav.classList.add('text-brand-gold');
+        }
+      }
+
+
+      // --- TOAST SYSTEMS ---
+      function showToast(message) {
+        const toast = document.getElementById('toast');
+        const toastText = document.getElementById('toast-text');
+        toastText.innerText = message;
+        toast.classList.remove('hidden');
+        
+        setTimeout(() => {
+          toast.classList.add('hidden');
+        }, 2200);
+      }
+
+
+      // --- MENU RENDERING ---
+      function renderMenu() {
+        const grid = document.getElementById('menu-grid');
+        grid.innerHTML = '';
+
+        const filtered = activeCategory === 'all' 
+          ? MENU_ITEMS 
+          : MENU_ITEMS.filter(x => x.category === activeCategory);
+
+        filtered.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'group rounded-2xl bg-white border border-brand-warm p-4 space-y-4 hover:border-brand-gold hover:shadow-md transition-all duration-300 flex flex-col justify-between';
+          
+          let tagHtml = '';
+          if (item.tag) {
+            tagHtml = `<span class="absolute top-3 left-3 bg-[#33210d] text-[#fff8f5] text-[8.5px] font-sans font-bold tracking-widest uppercase px-2 py-0.5 rounded-full z-10">${item.tag}</span>`;
+          }
+
+          card.innerHTML = `
+            <div class="space-y-3">
+              <!-- Visual Image aspect-ratio -->
+              <div class="relative rounded-xl overflow-hidden aspect-[4/3] border border-brand-warm/40 bg-brand-warm/15">
+                ${tagHtml}
+                <img
+                  src="${item.image}"
+                  alt="${item.name}"
+                  referrerpolicy="no-referrer"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+              </div>
+
+              <!-- Names descriptors -->
+              <div class="space-y-1">
+                <div class="flex justify-between items-start gap-1">
+                  <h4 class="font-serif text-base font-bold text-brand-espresso group-hover:text-brand-gold transition-colors leading-tight">${item.name}</h4>
+                  <span class="font-sans text-[11px] font-bold text-brand-gold whitespace-nowrap">₩${item.price.toLocaleString()}</span>
+                </div>
+                <p class="font-sans text-[10px] uppercase font-bold text-brand-espresso/40 tracking-widest">${item.nameEn}</p>
+                <p class="font-sans text-[11px] text-brand-espresso/70 leading-relaxed pt-1.5 line-clamp-2">${item.description}</p>
+              </div>
+            </div>
+
+            <!-- Button customize -->
+            <button
+              onclick="openCustomizer('${item.id}')"
+              class="w-full mt-3 min-h-[38px] bg-brand-warm/30 group-hover:bg-brand-espresso group-hover:text-brand-beige text-brand-espresso text-[11px] font-sans font-bold tracking-wider uppercase rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer border border-brand-warm group-hover:border-brand-espresso"
+            >
+              <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
+              한 잔 맞춤 주문
+            </button>
+          `;
+
+          grid.appendChild(card);
+        });
+
+        // reinit icons
+        lucide.createIcons();
+      }
+
+      function filterMenu(category) {
+        activeCategory = category;
+        const categories = ['all', 'coffee', 'pastry', 'tea', 'signature'];
+        categories.forEach(cat => {
+          const btn = document.getElementById(`filter-${cat}`);
+          if (cat === category) {
+            btn.className = 'px-5 py-2 text-[11px] font-sans font-bold uppercase tracking-wider rounded-full border border-brand-espresso bg-brand-espresso text-brand-beige transition-all duration-200 cursor-pointer';
+          } else {
+            btn.className = 'px-5 py-2 text-[11px] font-sans font-bold uppercase tracking-wider rounded-full border border-brand-warm hover:border-brand-gold bg-transparent text-brand-espresso/80 transition-all duration-200 cursor-pointer';
+          }
+        });
+        renderMenu();
+      }
+
+
+      // --- CUSTOMIZER MODAL ---
+      function openCustomizer(itemId) {
+        const item = MENU_ITEMS.find(x => x.id === itemId);
+        if (!item) return;
+
+        // Populate base fields
+        document.getElementById('m-item-id').value = item.id;
+        document.getElementById('m-name').innerText = item.name;
+        document.getElementById('m-name-en').innerText = item.nameEn;
+        document.getElementById('m-desc').innerText = item.description;
+        document.getElementById('m-caps-tag').innerText = item.category.toUpperCase() + ' SPECIAL';
+
+        // Reset inputs
+        customizerQty = 1;
+        document.getElementById('m-qty').innerText = customizerQty;
+        document.getElementById('m-note').value = '';
+
+        // Configure options
+        activeTemp = item.options.temperatures[0] || 'Hot';
+        activeSweet = item.options.sweetnessLevels ? item.options.sweetnessLevels[0] : '';
+        activeMilk = item.options.milkTypes ? item.options.milkTypes[0] : '';
+        activeExtras = [];
+
+        // Dynamic Temperature render
+        const tempWrap = document.getElementById('m-opt-temp-wrapper');
+        const tempGroup = document.getElementById('m-temp-group');
+        tempGroup.innerHTML = '';
+        if (item.options.temperatures && item.options.temperatures.length > 0) {
+          tempWrap.classList.remove('hidden');
+          item.options.temperatures.forEach(t => {
+            const btn = document.createElement('button');
+            const iconHtml = t === 'Hot' ? '🔥' : '🧊';
+            const translates = t === 'Hot' ? '따뜻하게 (Warm)' : '아이스로 (Iced)';
+            btn.type = 'button';
+            btn.onclick = () => selectTemp(t);
+            btn.id = `temp-btn-${t}`;
+            btn.className = 'p-3 rounded-xl border font-bold flex items-center justify-center gap-1 text-center cursor-pointer text-[11px]';
+            btn.innerHTML = `${iconHtml} ${translates}`;
+            tempGroup.appendChild(btn);
+          });
+          selectTemp(activeTemp);
+        } else {
+          tempWrap.classList.add('hidden');
+        }
+
+        // Dynamic Sweetness render
+        const sweetWrap = document.getElementById('m-opt-sweet-wrapper');
+        const sweetGroup = document.getElementById('m-sweet-group');
+        sweetGroup.innerHTML = '';
+        if (item.options.sweetnessLevels && item.options.sweetnessLevels.length > 0) {
+          sweetWrap.classList.remove('hidden');
+          item.options.sweetnessLevels.forEach(s => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.onclick = () => selectSweet(s);
+            btn.id = `sweet-btn-${s}`;
+            btn.className = 'p-2.5 rounded-xl border font-bold text-center cursor-pointer text-[11px]';
+            btn.innerText = s === 'Standard' ? '기본 (Standard)' : s;
+            sweetGroup.appendChild(btn);
+          });
+          selectSweet(activeSweet);
+        } else {
+          sweetWrap.classList.add('hidden');
+        }
+
+        // Dynamic Milk render
+        const milkWrap = document.getElementById('m-opt-milk-wrapper');
+        const milkGroup = document.getElementById('m-milk-group');
+        milkGroup.innerHTML = '';
+        if (item.options.milkTypes && item.options.milkTypes.length > 0) {
+          milkWrap.classList.remove('hidden');
+          item.options.milkTypes.forEach(m => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.onclick = () => selectMilk(m);
+            btn.id = `milk-btn-${m.replace(' ', '_')}`;
+            btn.className = 'p-2.5 rounded-xl border font-sans font-bold text-center cursor-pointer text-[10.5px]';
+            btn.innerText = m;
+            milkGroup.appendChild(btn);
+          });
+          selectMilk(activeMilk);
+        } else {
+          milkWrap.classList.add('hidden');
+        }
+
+        // Dynamic Extras render
+        const extrasWrap = document.getElementById('m-opt-extras-wrapper');
+        const extrasGroup = document.getElementById('m-extras-checkboxes');
+        extrasGroup.innerHTML = '';
+        if (item.options.extras && item.options.extras.length > 0) {
+          extrasWrap.classList.remove('hidden');
+          item.options.extras.forEach(ext => {
+            const label = document.createElement('label');
+            label.className = 'flex items-center justify-between p-3 rounded-xl border border-brand-warm bg-white hover:border-brand-gold cursor-pointer select-none';
+            label.innerHTML = `
+              <div class="flex items-center gap-2.5">
+                <input
+                  type="checkbox"
+                  value="${ext.name}"
+                  onchange="toggleExtra('${ext.name}', ${ext.price}, this)"
+                  class="accent-brand-gold w-4 h-4"
+                />
+                <span class="font-sans text-[11px] font-bold text-brand-espresso">${ext.name}</span>
+              </div>
+              <span class="text-[11px] text-brand-gold font-bold">+₩${ext.price.toLocaleString()}</span>
+            `;
+            extrasGroup.appendChild(label);
+          });
+        } else {
+          extrasWrap.classList.add('hidden');
+        }
+
+        updateModalPrice();
+
+        // Show Modal
+        document.getElementById('customizer-modal').classList.remove('hidden');
+      }
+
+      function closeCustomizer() {
+        document.getElementById('customizer-modal').classList.add('hidden');
+      }
+
+      function selectTemp(t) {
+        activeTemp = t;
+        const item = MENU_ITEMS.find(x => x.id === document.getElementById('m-item-id').value);
+        if (!item || !item.options.temperatures) return;
+
+        item.options.temperatures.forEach(temp => {
+          const btn = document.getElementById(`temp-btn-${temp}`);
+          if (btn) {
+            if (temp === t) {
+              btn.className = 'p-3 rounded-xl border border-brand-espresso bg-brand-espresso text-white font-bold flex items-center justify-center gap-1 text-center cursor-pointer text-[11px]';
+            } else {
+              btn.className = 'p-3 rounded-xl border border-brand-warm bg-white text-brand-espresso font-bold flex items-center justify-center gap-1 text-center cursor-pointer text-[11px] hover:border-brand-gold';
+            }
+          }
+        });
+        updateModalPrice();
+      }
+
+      function selectSweet(s) {
+        activeSweet = s;
+        const item = MENU_ITEMS.find(x => x.id === document.getElementById('m-item-id').value);
+        if (!item || !item.options.sweetnessLevels) return;
+
+        item.options.sweetnessLevels.forEach(sweet => {
+          const btn = document.getElementById(`sweet-btn-${sweet}`);
+          if (btn) {
+            if (sweet === s) {
+              btn.className = 'p-2.5 rounded-xl border border-brand-espresso bg-brand-espresso text-white font-bold text-center cursor-pointer text-[11px]';
+            } else {
+              btn.className = 'p-2.5 rounded-xl border border-brand-warm bg-white text-brand-espresso font-bold text-center cursor-pointer text-[11px] hover:border-brand-gold';
+            }
+          }
+        });
+      }
+
+      function selectMilk(m) {
+        activeMilk = m;
+        const item = MENU_ITEMS.find(x => x.id === document.getElementById('m-item-id').value);
+        if (!item || !item.options.milkTypes) return;
+
+        item.options.milkTypes.forEach(milk => {
+          const btn = document.getElementById(`milk-btn-${milk.replace(' ', '_')}`);
+          if (btn) {
+            if (milk === m) {
+              btn.className = 'p-2.5 rounded-xl border border-brand-espresso bg-brand-espresso text-white font-sans font-bold text-center cursor-pointer text-[10.5px]';
+            } else {
+              btn.className = 'p-2.5 rounded-xl border border-brand-warm bg-white text-brand-espresso font-sans font-bold text-center cursor-pointer text-[10.5px] hover:border-brand-gold';
+            }
+          }
+        });
+      }
+
+      function toggleExtra(name, price, checkbox) {
+        if (checkbox.checked) {
+          activeExtras.push({ name, price });
+        } else {
+          activeExtras = activeExtras.filter(x => x.name !== name);
+        }
+        updateModalPrice();
+      }
+
+      function changeModalQty(delta) {
+        customizerQty = Math.max(1, customizerQty + delta);
+        document.getElementById('m-qty').innerText = customizerQty;
+        updateModalPrice();
+      }
+
+      function getSingleItemPrice() {
+        const itemId = document.getElementById('m-item-id').value;
+        const item = MENU_ITEMS.find(x => x.id === itemId);
+        if (!item) return 0;
+
+        let total = item.price;
+        // add extras
+        activeExtras.forEach(ex => {
+          total += ex.price;
+        });
+        return total;
+      }
+
+      function updateModalPrice() {
+        const itemPrice = getSingleItemPrice();
+        const finalPrice = itemPrice * customizerQty;
+        document.getElementById('m-total-price').innerText = `₩${finalPrice.toLocaleString()}`;
+      }
+
+      function addCustomizedToBag() {
+        const itemId = document.getElementById('m-item-id').value;
+        const item = MENU_ITEMS.find(x => x.id === itemId);
+        if (!item) return;
+
+        const customNote = document.getElementById('m-note').value.trim();
+        const itemPrice = getSingleItemPrice();
+
+        const customItem = {
+          cartId: `${item.id}-${activeTemp}-${activeSweet}-${activeMilk}-${activeExtras.map(ex => ex.name).sort().join(',')}`,
+          item,
+          quantity: customizerQty,
+          temperature: activeTemp,
+          sweetness: activeSweet,
+          milk: activeMilk,
+          extras: [...activeExtras],
+          customNote,
+          pricePerItem: itemPrice
+        };
+
+        // Add to cart array
+        const existingIdx = cart.findIndex(x => x.cartId === customItem.cartId);
+        if (existingIdx > -1) {
+          cart[existingIdx].quantity += customItem.quantity;
+        } else {
+          cart.push(customItem);
+        }
+
+        updateCartBadge();
+        closeCustomizer();
+        showToast(`✨ ${item.name} ${customizerQty}잔이 바스켓 바구니에 담겼습니다.`);
+      }
+
+
+      // --- CART DRAWER CORES ---
+      let isDineInPreference = true;
+      let orderStage = 'list'; // 'list' or 'receipt'
+      let preparationProgress = 10;
+      let prepInterval = null;
+
+      function openCart() {
+        orderStage = 'list';
+        document.getElementById('drawer-title-main').innerText = '장인의 주문 바스켓 (Cart Bag)';
+        document.getElementById('cart-drawer').classList.remove('hidden');
+        renderCartList();
+      }
+
+      function closeCart() {
+        document.getElementById('cart-drawer').classList.add('hidden');
+        if (prepInterval) clearInterval(prepInterval);
+      }
+
+      function updateCartBadge() {
+        const totalQty = cart.reduce((acc, curr) => acc + curr.quantity, 0);
+        const countBadge = document.getElementById('cart-count-badge');
+        const mobileBadge = document.getElementById('mobile-cart-badge');
+        
+        if (totalQty > 0) {
+          countBadge.classList.remove('hidden');
+          countBadge.innerText = totalQty;
+          mobileBadge.classList.remove('hidden');
+          mobileBadge.innerText = totalQty;
+        } else {
+          countBadge.classList.add('hidden');
+          mobileBadge.classList.add('hidden');
+        }
+      }
+
+      function setDineIn(val) {
+        isDineInPreference = val;
+        const btnDine = document.getElementById('dine-toggle-dine');
+        const btnGo = document.getElementById('dine-toggle-go');
+
+        if (val) {
+          btnDine.className = 'flex-1 py-2.5 rounded-xl text-[10.5px] font-sans tracking-tight font-bold flex items-center justify-center gap-1.5 border transition-all cursor-pointer bg-brand-espresso text-brand-beige border-brand-espresso shadow-xs';
+          btnGo.className = 'flex-1 py-2.5 rounded-xl text-[10.5px] font-sans tracking-tight font-bold flex items-center justify-center gap-1.5 border transition-all cursor-pointer bg-white border-brand-warm text-brand-espresso';
+        } else {
+          btnGo.className = 'flex-1 py-2.5 rounded-xl text-[10.5px] font-sans tracking-tight font-bold flex items-center justify-center gap-1.5 border transition-all cursor-pointer bg-brand-espresso text-brand-beige border-brand-espresso shadow-xs';
+          btnDine.className = 'flex-1 py-2.5 rounded-xl text-[10.5px] font-sans tracking-tight font-bold flex items-center justify-center gap-1.5 border transition-all cursor-pointer bg-white border-brand-warm text-brand-espresso';
+        }
+
+        renderCartList();
+      }
+
+      function renderCartList() {
+        const body = document.getElementById('drawer-scroll-body');
+        const footer = document.getElementById('drawer-billing-footer');
+
+        if (orderStage === 'receipt') {
+          footer.classList.add('hidden');
+          return; // handled in receipt triggering
+        }
+
+        footer.classList.remove('hidden');
+
+        if (cart.length === 0) {
+          body.innerHTML = `
+            <div class="h-full flex flex-col items-center justify-center text-center py-20 px-4 space-y-4">
+              <div class="w-16 h-16 rounded-full bg-brand-warm/35 flex items-center justify-center text-brand-gold">
+                <i data-lucide="shopping-bag" class="w-7 h-7"></i>
+              </div>
+              <div>
+                <h4 class="font-serif text-base text-brand-espresso font-bold">바스켓이 조용히 비어 있습니다</h4>
+                <p class="font-sans text-[11px] text-brand-espresso/70 mt-1.5 leading-relaxed">
+                  L'Artisan의 정성 담긴 에스프레소나 이즈니 결 크루아상을 추가해보세요.
+                </p>
+              </div>
+            </div>
+          `;
+          footer.classList.add('hidden');
+          lucide.createIcons();
+          return;
+        }
+
+        // Calculate totals
+        const subtotal = cart.reduce((acc, curr) => acc + (curr.pricePerItem * curr.quantity), 0);
+        const tax = Math.round(subtotal * 0.1);
+        const packFee = isDineInPreference ? 0 : 500;
+        const total = subtotal + tax + packFee;
+
+        // Render checkout footer calculations
+        document.getElementById('bill-subtotal').innerText = `₩${subtotal.toLocaleString()}`;
+        document.getElementById('bill-tax').innerText = `₩${tax.toLocaleString()}`;
+        
+        const packWrap = document.getElementById('bill-package-wrapper');
+        if (!isDineInPreference) {
+          packWrap.classList.remove('hidden');
+        } else {
+          packWrap.classList.add('hidden');
+        }
+
+        // Reserved seating display inside cart Dine-in
+        const seatBanner = document.getElementById('reserved-seat-banner');
+        if (isDineInPreference && reservedSeatName) {
+          seatBanner.classList.remove('hidden');
+          document.getElementById('bill-seat-label').innerText = reservedSeatName;
+        } else {
+          seatBanner.classList.add('hidden');
+        }
+
+        document.getElementById('bill-total').innerText = `₩${total.toLocaleString()}`;
+
+        // Render individual list chips
+        body.innerHTML = '<div class="space-y-4" id="cart-list-nodes"></div>';
+        const listNodes = document.getElementById('cart-list-nodes');
+
+        cart.forEach((item, idx) => {
+          const node = document.createElement('div');
+          node.className = 'p-4 rounded-xl bg-white border border-brand-warm space-y-3 relative';
+          
+          let optionsTags = '';
+          if (item.temperature) {
+            optionsTags += `<p class="flex items-center gap-1"><span class="font-bold text-brand-gold">온도:</span> <span>${item.temperature === 'Hot' ? '따뜻하게' : '아이스'}</span></p>`;
+          }
+          if (item.sweetness) {
+            optionsTags += `<p class="flex items-center gap-1"><span class="font-bold text-brand-gold">당도:</span> <span>${item.sweetness}</span></p>`;
+          }
+          if (item.milk) {
+            optionsTags += `<p class="flex items-center gap-1"><span class="font-bold text-brand-gold">우유:</span> <span>${item.milk}</span></p>`;
+          }
+          if (item.extras && item.extras.length > 0) {
+            optionsTags += `
+              <div class="flex flex-wrap gap-1 items-center pt-0.5">
+                <span class="font-bold text-brand-gold">추가:</span>
+                ${item.extras.map(ex => `<span class="bg-brand-warm/30 text-brand-espresso px-1 py-0.5 rounded text-[9px] border border-brand-warm/60">${ex.name}</span>`).join('')}
+              </div>
+            `;
+          }
+          if (item.customNote) {
+            optionsTags += `
+              <p class="text-[9px] text-brand-gold font-serif border border-[#fbebe1] bg-brand-beige p-1 rounded mt-1 italic">
+                요청요망: "${item.customNote}"
+              </p>
+            `;
+          }
+
+          node.innerHTML = `
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <h4 class="font-serif font-bold text-sm text-brand-espresso leading-snug">${item.item.name}</h4>
+                <p class="text-[9.5px] text-brand-gold font-sans font-bold uppercase tracking-widest">${item.item.nameEn}</p>
+              </div>
+              <button onclick="removeCartItem(${idx})" class="p-1 text-red-700 hover:bg-red-50 rounded transition-colors cursor-pointer" title="취소">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- Custom parameters lists -->
+            <div class="space-y-1 text-[10px] font-sans text-brand-espresso/70 border-l-2 border-brand-warm pl-2">
+              ${optionsTags}
+            </div>
+
+            <div class="flex justify-between items-center pt-2.5 border-t border-brand-warm/40">
+              <span class="font-serif text-sm font-bold text-brand-espresso">₩${(item.pricePerItem * item.quantity).toLocaleString()}</span>
+              
+              <div class="flex items-center gap-2.5">
+                <button onclick="changeCartItemQty(${idx}, -1)" class="w-6 h-6 border border-brand-warm flex items-center justify-center font-bold text-xs bg-white text-brand-espresso rounded">-</button>
+                <span class="w-4 text-center font-bold text-xs font-serif text-brand-gold">${item.quantity}</span>
+                <button onclick="changeCartItemQty(${idx}, 1)" class="w-6 h-6 border border-brand-warm flex items-center justify-center font-bold text-xs bg-white text-brand-espresso rounded">+</button>
+              </div>
+            </div>
+          `;
+
+          listNodes.appendChild(node);
+        });
+
+        lucide.createIcons();
+      }
+
+      function changeCartItemQty(idx, delta) {
+        if (!cart[idx]) return;
+        cart[idx].quantity = Math.max(1, cart[idx].quantity + delta);
+        updateCartBadge();
+        renderCartList();
+      }
+
+      function removeCartItem(idx) {
+        if (!cart[idx]) return;
+        const name = cart[idx].item.name;
+        cart.splice(idx, 1);
+        updateCartBadge();
+        renderCartList();
+        showToast(`☕ 취소 완료: ${name}를 주문에서 제외시켰습니다.`);
+      }
+
+
+      // --- RECEIPT CHECKOUT TRIGGERING ---
+      function triggerCheckout() {
+        if (cart.length === 0) return;
+
+        orderStage = 'receipt';
+        document.getElementById('drawer-title-main').innerText = '장인의 영수증 (Receipt)';
+        document.getElementById('drawer-billing-footer').classList.add('hidden');
+
+        const body = document.getElementById('drawer-scroll-body');
+        const orderNum = `L-${Math.floor(1000 + Math.random() * 9000)}`;
+
+        // Calculations sum
+        const subtotal = cart.reduce((acc, curr) => acc + (curr.pricePerItem * curr.quantity), 0);
+        const tax = Math.round(subtotal * 0.1);
+        const packFee = isDineInPreference ? 0 : 500;
+        const total = subtotal + tax + packFee;
+
+        // Formulate items listing
+        const receiptItemsHtml = cart.map(item => `
+          <div class="space-y-1 text-[11px] font-mono border-b border-dashed border-gray-200 pb-1.5">
+            <div class="flex justify-between">
+              <span class="font-bold">${item.item.name} x ${item.quantity}</span>
+              <span>₩${(item.pricePerItem * item.quantity).toLocaleString()}</span>
+            </div>
+            <div class="pl-2.5 text-[10px] text-gray-500">
+              - ${item.temperature === 'Hot' ? 'WARM' : 'ICED'} / ${item.sweetness || 'Standard'} / ${item.milk || 'Whole Milk'}
+            </div>
+          </div>
+        `).join('');
+
+        // Seat detail line inside receipt
+        let receiptSeatLine = '';
+        if (isDineInPreference) {
+          receiptSeatLine = `
+            <div class="flex justify-between text-yellow-800 bg-amber-50 p-2 rounded border border-amber-100 font-sans text-[10px]">
+              <span class="flex items-center gap-1"><i data-lucide="map" class="w-3 h-3"></i> 가선정 창석 매핑:</span>
+              <strong class="font-bold">${reservedSeatName || 'Garden Window Nook (정원 서재석)'}</strong>
+            </div>
+          `;
+        }
+
+        body.innerHTML = `
+          <div class="space-y-6">
+            <!-- Vintage Thermal slip -->
+            <div class="bg-white border-2 border-dashed border-brand-gold/70 p-5 font-mono text-[11.5px] text-brand-espresso space-y-4 shadow-md rounded-md">
+              <div class="text-center space-y-1">
+                <h4 class="font-bold text-sm tracking-widest">*** L'ARTISAN CAFE ***</h4>
+                <p class="text-[9.5px] font-sans">고양시 일산동구 고요로 123 1층</p>
+                <p class="text-[9.5px]">TEL: 02-1234-5678</p>
+                <p class="border-t border-dashed border-gray-400 my-2"></p>
+                <p class="text-[14px] text-brand-gold font-bold py-1">☕ 주문 수납 완료 영수증 ☕</p>
+                <p class="text-[10px] font-sans text-brand-espresso/60">대단히 감사드립니다</p>
+              </div>
+
+              <!-- Meta specs -->
+              <div class="space-y-1.5 pt-2 font-sans border-t border-dashed border-gray-200">
+                <div class="flex justify-between">
+                  <span>접수번호 (Order No):</span>
+                  <strong class="text-brand-espresso font-mono">${orderNum}</strong>
+                </div>
+                <div class="flex justify-between">
+                  <span>수납 구분 (Type):</span>
+                  <span class="bg-[#fbdbb0] text-[#765f3d] px-2 py-0.5 rounded text-[9px] font-bold">
+                    ${isDineInPreference ? '매장용 온기식사 (Dine-In)' : '포장 테이크아웃 (To-Go)'}
+                  </span>
+                </div>
+                ${receiptSeatLine}
+                <div class="flex justify-between">
+                  <span>발행 세부 시각:</span>
+                  <span class="font-mono">2026. 06. 07 13:21</span>
+                </div>
+              </div>
+
+              <hr class="border-t border-dashed border-gray-300 my-2" />
+
+              <!-- Items -->
+              <div class="space-y-2 pt-1 font-mono">
+                ${receiptItemsHtml}
+              </div>
+
+              <!-- Sums -->
+              <div class="space-y-1.5 font-sans pt-2 border-t border-dashed border-gray-200">
+                <div class="flex justify-between">
+                  <span>선택 차림상 합계:</span>
+                  <span>₩${subtotal.toLocaleString()}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span>부가 가치세 (VAT 10% 일괄):</span>
+                  <span>₩${tax.toLocaleString()}</span>
+                </div>
+                ${!isDineInPreference ? `
+                <div class="flex justify-between text-yellow-800 font-bold">
+                  <span>테이크아웃 패키징:</span>
+                  <span>+₩500</span>
+                </div>` : ''}
+                <div class="flex justify-between text-xs font-bold pt-2 border-t border-dashed border-gray-300 font-mono text-brand-gold">
+                  <span>총 결제금액 (Total Paid):</span>
+                  <span class="text-sm">₩${total.toLocaleString()}</span>
+                </div>
+              </div>
+
+              <hr class="border-t-2 border-dashed border-brand-gold/50 my-3" />
+
+              <!-- Preparation queue -->
+              <div class="space-y-2 pt-1.5">
+                <div class="flex justify-between text-[9.5px] font-sans font-black text-brand-gold uppercase">
+                  <span>💻 BARISTA BREWING LIVE QUEUE</span>
+                  <span id="queue-percentage">10%</span>
+                </div>
+                <div class="w-full bg-gray-100 h-2 rounded-full overflow-hidden border border-brand-warm/60">
+                  <div class="bg-brand-gold h-full transition-all duration-500" style="width: 100%" id="queue-progress-bar"></div>
+                </div>
+                <p class="text-[9.5px] text-brand-espresso/60 text-center font-sans mt-1 leading-normal" id="queue-status-text">
+                  바리스타가 수제 에센스를 다듬고 스페셜티 오븐 온도를 조율하는 중입니다...
+                </p>
+              </div>
+            </div>
+
+            <!-- Dismiss button -->
+            <button
+              onclick="clearCartAndReset()"
+              class="w-full min-h-[46px] bg-brand-gold hover:bg-brand-espresso text-brand-beige font-sans text-xs font-bold tracking-widest uppercase rounded-full transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
+            >
+              차분히 수납 완료하기
+            </button>
+          </div>
+        `;
+
+        lucide.createIcons();
+
+        // Animate live preparation bar
+        preparationProgress = 10;
+        const bar = document.getElementById('queue-progress-bar');
+        const label = document.getElementById('queue-percentage');
+        const statusText = document.getElementById('queue-status-text');
+
+        bar.style.width = '10%';
+        label.innerText = '10%';
+
+        if (prepInterval) clearInterval(prepInterval);
+
+        prepInterval = setInterval(() => {
+          preparationProgress += 15;
+          if (preparationProgress >= 100) {
+            preparationProgress = 100;
+            clearInterval(prepInterval);
+            statusText.innerText = '🎉 향긋한 차와 갓 구워진 크루아상이 추출 완료되었습니다! 바 카운터에서 장인께 본 영수증을 보여주세요.';
+          } else if (preparationProgress >= 70) {
+            statusText.innerText = '🥐 예가체프 드립 필터 물줄기를 다듬으며 이즈니 버터를 따뜻하게 데우는 중입니다...';
+          } else if (preparationProgress >= 40) {
+            statusText.innerText = '☕ 고압 추출 에스프레소에 유기농 마다가스카르 바닐라 빈을 조화롭게 배양하는 중입니다...';
+          }
+
+          bar.style.width = `${preparationProgress}%`;
+          label.innerText = `${preparationProgress}%`;
+        }, 1200);
+      }
+
+      function clearCartAndReset() {
+        if (prepInterval) clearInterval(prepInterval);
+        cart = [];
+        updateCartBadge();
+        closeCart();
+        showToast('🏡 주문이 성공적으로 수납되어 안식이 시작되었습니다.');
+      }
+
+
+      // --- COFFEE MATCH QUIZ SYSTEM ---
+      function renderQuizQuestion() {
+        const question = MATCH_QUIZ[currentQuestionIdx];
+        
+        document.getElementById('quiz-progress').innerText = `QUESTION ${question.id} / 3`;
+        document.getElementById('quiz-title').innerText = question.question;
+        document.getElementById('quiz-subtitle').innerText = question.questionEn;
+
+        const grid = document.getElementById('quiz-options-grid');
+        grid.innerHTML = '';
+
+        question.options.forEach(option => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.onclick = () => selectQuizAnswer(option.pointsFor);
+          btn.className = 'p-4 rounded-xl border border-brand-warm text-left hover:border-brand-gold hover:bg-brand-warm/10 bg-brand-beige transition-all cursor-pointer group flex flex-col justify-between min-h-[90px]';
+          btn.innerHTML = `
+            <span class="text-xs font-bold text-brand-espresso group-hover:text-brand-gold transition-colors leading-relaxed">
+              ${option.text}
+            </span>
+            <span class="text-[9.5px] text-brand-espresso/50 italic font-sans font-normal mt-1 leading-snug line-clamp-2 uppercase">
+              ${option.textEn}
+            </span>
+          `;
+          grid.appendChild(btn);
+        });
+
+        lucide.createIcons();
+      }
+
+      function selectQuizAnswer(itemId) {
+        quizScores[itemId] = (quizScores[itemId] || 0) + 1;
+
+        if (currentQuestionIdx < MATCH_QUIZ.length - 1) {
+          currentQuestionIdx++;
+          renderQuizQuestion();
+        } else {
+          calculateQuizResult();
+        }
+      }
+
+      function calculateQuizResult() {
+        let bestItemId = 'espresso';
+        let maxCount = -1;
+
+        for (const [id, count] of Object.entries(quizScores)) {
+          if (count > maxCount) {
+            maxCount = count;
+            bestItemId = id;
+          }
+        }
+
+        // Pair item pairings matching the preference
+        let drink = MENU_ITEMS.find(x => x.id === 'espresso');
+        let pastry = MENU_ITEMS.find(x => x.id === 'croissant');
+        let title = '안식의 아메리칸 아그레망 세트';
+        let explanation = '오늘 완벽히 가라앉은 고요와 무겁게 누르는 초콜릿 풍미가 필요하시네요. 정성스런 시그니처 에스프레소와 겹겹이 고소한 크루아상을 강력 추천합니다.';
+
+        if (bestItemId === 'croissant' || bestItemId === 'espresso') {
+          drink = MENU_ITEMS.find(x => x.id === 'espresso');
+          pastry = MENU_ITEMS.find(x => x.id === 'croissant');
+          title = '장인의 초콜릿 에스프레소 & 크루아상 앙상블';
+          explanation = '지친 일상에 수려한 버터 결의 크루아상 한 점과 달고 묵직한 이즈 에스프레소의 농밀함이 우아하게 감싸 안는 위로의 세트입니다.';
+        } else if (bestItemId === 'hand-drip') {
+          drink = MENU_ITEMS.find(x => x.id === 'hand-drip');
+          pastry = MENU_ITEMS.find(x => x.id === 'croissant');
+          title = '바리스타 사색의 깊이 예가체프 드립 세트';
+          explanation = '깊은 독서와 잔잔한 영감을 사모하시는 마음입니다. 에티오피아의 화사한 재스민 향을 극대화한 예가체프 드립과 클래식 크루아상 세트로 나를 채워보세요.';
+        } else if (bestItemId === 'vanilla-latte' || bestItemId === 'peach-oolong') {
+          drink = MENU_ITEMS.find(x => x.id === 'vanilla-latte');
+          pastry = MENU_ITEMS.find(x => x.id === 'pain-chocolat');
+          title = '달콤한 마다가스카르 바닐라 & 뺑 오 쇼콜라 달콤 세트';
+          explanation = '포근하면서 달짝지근한 대화와 위로가 필요한 당신. 천연 마다가스카르산 바닐라 향과 발로나 다크초콜릿이 가득 찬 페이스트리가 완벽한 풍요를 약속합니다.';
+        } else {
+          drink = MENU_ITEMS.find(x => x.id === 'matcha-einspanner');
+          pastry = MENU_ITEMS.find(x => x.id === 'croissant');
+          title = '유기농 제주 녹차 숲 무드 아인슈페너 세트';
+          explanation = '정신의 창조적인 자극과 산뜻한 감동이 필요한 순간입니다. 달콤 쌉싸름한 녹차 아인슈페너의 쫀득함과 고소한 크루아상이 특별한 감흥을 피워낼 것입니다.';
+        }
+
+        const rawPriceSum = drink.price + pastry.price;
+        const discountPrice = Math.floor(rawPriceSum * 0.88); // 12% off
+
+        recommendedBundle = {
+          drink,
+          pastry,
+          rawPriceSum,
+          discountPrice,
+          title,
+          explanation
+        };
+
+        // Render result views
+        document.getElementById('result-combo-title').innerText = recommendedBundle.title;
+        document.getElementById('result-combo-reason').innerText = `“${recommendedBundle.explanation}”`;
+        
+        // Drink matched card
+        document.getElementById('result-drink-img').src = recommendedBundle.drink.image;
+        document.getElementById('result-drink-name').innerText = recommendedBundle.drink.name;
+        document.getElementById('result-drink-price').innerText = `₩${recommendedBundle.drink.price.toLocaleString()}`;
+
+        // Pastry matched card
+        document.getElementById('result-pastry-img').src = recommendedBundle.pastry.image;
+        document.getElementById('result-pastry-name').innerText = recommendedBundle.pastry.name;
+        document.getElementById('result-pastry-price').innerText = `₩${recommendedBundle.pastry.price.toLocaleString()}`;
+
+        // Raw and bundle price
+        document.getElementById('result-original-price').innerText = `₩${recommendedBundle.rawPriceSum.toLocaleString()}`;
+        document.getElementById('result-discounted-price').innerText = `₩${recommendedBundle.discountPrice.toLocaleString()}`;
+
+        // Reset successes UI
+        document.getElementById('bundle-success-icon').classList.add('hidden');
+        document.getElementById('bundle-btn-text').innerText = '번들 1-클릭 일괄 담기';
+
+        // Toggles screens
+        document.getElementById('quiz-question-screen').classList.add('hidden');
+        document.getElementById('quiz-result-screen').classList.remove('hidden');
+
+        lucide.createIcons();
+      }
+
+      function resetQuiz() {
+        currentQuestionIdx = 0;
+        quizScores = {};
+        recommendedBundle = null;
+
+        document.getElementById('quiz-result-screen').classList.add('hidden');
+        document.getElementById('quiz-question-screen').classList.remove('hidden');
+        renderQuizQuestion();
+      }
+
+      function addBundleToBag() {
+        if (!recommendedBundle) return;
+
+        // Add drink
+        cart.push({
+          cartId: `quiz-${recommendedBundle.drink.id}`,
+          item: recommendedBundle.drink,
+          quantity: 1,
+          temperature: recommendedBundle.drink.options.temperatures[0] || 'Hot',
+          sweetness: 'Standard',
+          milk: 'Whole Milk',
+          extras: [],
+          pricePerItem: recommendedBundle.drink.price
+        });
+
+        // Add pastry
+        cart.push({
+          cartId: `quiz-${recommendedBundle.pastry.id}`,
+          item: recommendedBundle.pastry,
+          quantity: 1,
+          temperature: 'Hot',
+          sweetness: 'Standard',
+          milk: 'Whole Milk',
+          extras: [],
+          pricePerItem: recommendedBundle.pastry.price
+        });
+
+        updateCartBadge();
+        showToast('🎉 바스타 번들 세트가 12% 혜택가로 바스켓에 추가되었습니다!');
+
+        // Update button status
+        document.getElementById('bundle-success-icon').classList.remove('hidden');
+        document.getElementById('bundle-btn-text').innerText = '번들 바스켓에 추가됨';
+      }
+
+
+      // --- SANCTUARY SEATING RESERVATION MAP ---
+      function renderSeatsLayout() {
+        dynamicSeats.forEach(seat => {
+          const card = document.getElementById(`seat-card-${seat.id}`);
+          if (!card) return;
+
+          if (seat.status === 'reserved') {
+            card.onclick = null;
+            card.className = 'p-5 rounded-2xl bg-brand-warm/30 border border-brand-warm/80 text-brand-espresso/50 flex flex-col justify-between h-40 opacity-75 select-none';
+            card.innerHTML = `
+              <div class="space-y-1">
+                <span class="inline-block px-2 py-0.5 bg-brand-espresso text-brand-beige text-[8px] font-sans tracking-widest font-bold uppercase rounded">
+                  ZONE • Occupied
+                </span>
+                <h4 class="font-serif text-sm font-bold text-brand-espresso">${seat.name.split('(')[0]}</h4>
+                <p class="font-sans text-[10px] text-brand-espresso/50 leading-tight">${seat.cozyPoints}</p>
+              </div>
+              <div class="flex justify-between items-center pt-2 border-t border-brand-warm/40 text-[10px]">
+                <span class="font-bold text-brand-espresso">선약 완료 (${seat.reservedBy})</span>
+                <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
+              </div>
+            `;
+          } else {
+            const isSelected = seat.id === selectedSeatId;
+            card.onclick = () => selectSeatForBooking(seat.id);
+            card.className = `p-5 rounded-2xl border ${isSelected ? 'border-brand-gold bg-brand-warm/15 ring-2 ring-brand-gold/20' : 'border-brand-warm bg-white'} hover:border-brand-gold transition-all duration-200 cursor-pointer flex flex-col justify-between h-40 shadow-xs`;
+            card.innerHTML = `
+              <div class="space-y-1">
+                <span class="inline-block px-2 py-0.5 bg-brand-warm/45 text-brand-gold text-[8px] font-sans tracking-widest font-bold uppercase rounded">
+                  ZONE • ${seat.type}
+                </span>
+                <h4 class="font-serif text-sm font-bold text-brand-espresso">${seat.name.split('(')[0]}</h4>
+                <p class="font-sans text-[10px] text-brand-espresso/60 leading-tight">${seat.cozyPoints}</p>
+              </div>
+              <div class="flex justify-between items-center pt-2 border-t border-brand-warm/40 text-[10px]">
+                <span class="font-bold text-green-700">${isSelected ? '선택됨 (Selected)' : '예약 가능'}</span>
+                <button class="${isSelected ? 'bg-brand-gold' : 'bg-brand-espresso'} text-white text-[9px] px-2.5 py-1 rounded-full font-bold transition-colors">
+                  ${isSelected ? '선정됨' : '선택'}
+                </button>
+              </div>
+            `;
+          }
+        });
+
+        lucide.createIcons();
+      }
+
+      function selectSeatForBooking(seatId) {
+        selectedSeatId = seatId;
+        const seat = dynamicSeats.find(x => x.id === seatId);
+        
+        document.getElementById('booking-selected-id').value = seatId;
+        document.getElementById('booking-selected-label').innerText = `${seat.name} [지정됨]`;
+
+        renderSeatsLayout();
+      }
+
+      function submitSeatBooking() {
+        const seatId = document.getElementById('booking-selected-id').value;
+        const name = document.getElementById('booking-name').value.trim();
+
+        if (!seatId) {
+          alert('예약하고자 하는 고요안락 구역석을 선택해주세요.');
+          return;
+        }
+        if (!name) {
+          alert('예약자 성함을 입력해 주세요.');
+          return;
+        }
+
+        const seatIdx = dynamicSeats.findIndex(x => x.id === seatId);
+        if (seatIdx > -1) {
+          dynamicSeats[seatIdx].status = 'reserved';
+          dynamicSeats[seatIdx].reservedBy = `${name} 님`;
+          
+          reservedSeatName = `${dynamicSeats[seatIdx].name.split(' (')[0]} (선약인: ${name} 님)`;
+        }
+
+        // Show toast successes
+        const toast = document.getElementById('booking-success-toast');
+        toast.classList.remove('hidden');
+        setTimeout(() => {
+          toast.classList.add('hidden');
+        }, 3000);
+
+        // Reset variables inputs
+        document.getElementById('booking-name').value = '';
+        document.getElementById('booking-selected-id').value = '';
+        document.getElementById('booking-selected-label').innerText = '지도에서 원하시는 자리를 탭해 주세요.';
+        selectedSeatId = '';
+
+        renderSeatsLayout();
+        showToast(`🏡 ${name} 님, 지정 좌석 선약이 성공적으로 조율되었습니다!`);
+      }
+
+
+      // --- GUESTBOOK FEEDBACK BOARDS ---
+      function renderGuestbook() {
+        const list = document.getElementById('guestbook-list');
+        list.innerHTML = '';
+
+        guestbookNotes.forEach(note => {
+          const item = document.createElement('div');
+          item.className = 'p-5 rounded-2xl bg-white border border-brand-warm hover:border-brand-gold hover:shadow-md transition-all flex flex-col justify-between space-y-4 shadow-xs';
+          
+          let starsHtml = '';
+          for (let i = 0; i < 5; i++) {
+            starsHtml += `<i data-lucide="star" class="w-3.5 h-3.5 ${i < note.cozyVibeRating ? 'text-brand-gold fill-brand-gold' : 'text-gray-200'}"></i>`;
+          }
+
+          item.innerHTML = `
+            <div class="space-y-2">
+              <div class="flex justify-between items-center">
+                <span class="font-serif font-bold text-sm text-brand-espresso">
+                  ${note.author} 님
+                </span>
+                <div class="flex gap-0.5">
+                  ${starsHtml}
+                </div>
+              </div>
+              <p class="font-sans text-[11px] text-brand-espresso/80 leading-relaxed italic">
+                &ldquo;${note.content}&rdquo;
+              </p>
+            </div>
+
+            <div class="flex justify-between items-center pt-2.5 border-t border-brand-warm/40 text-[9.5px] text-brand-espresso/60 font-sans">
+              <span>한지 방명록</span>
+              <span class="font-bold font-mono">${note.date}</span>
+            </div>
+          `;
+
+          list.appendChild(item);
+        });
+
+        lucide.createIcons();
+      }
+
+      function setGuestbookStar(starCount) {
+        activeGuestbookStar = starCount;
+        document.getElementById('guest-star-rating').value = starCount;
+        document.getElementById('star-score-label').innerText = `${starCount}점`;
+
+        for (let i = 1; i <= 5; i++) {
+          const starIcon = document.getElementById(`gstar-${i}`);
+          if (i <= starCount) {
+            starIcon.classList.add('fill-brand-gold', 'text-brand-gold');
+            starIcon.classList.remove('text-gray-300');
+          } else {
+            starIcon.classList.remove('fill-brand-gold', 'text-brand-gold');
+            starIcon.classList.add('text-gray-300');
+          }
+        }
+      }
+
+      function submitGuestbookNote() {
+        const name = document.getElementById('guest-name').value.trim();
+        const content = document.getElementById('guest-content').value.trim();
+        const rating = parseInt(document.getElementById('guest-star-rating').value);
+
+        if (!name) {
+          alert('방문자 성함을 입력해 주세요.');
+          return;
+        }
+        if (!content) {
+          alert('라르티장 한지에 남기실 소중한 소회를 적어주세요.');
+          return;
+        }
+
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        const dateString = `${yyyy}. ${mm}. ${dd}`;
+
+        const newNote = {
+          id: `note-${Date.now()}`,
+          author: name,
+          content: content,
+          date: dateString,
+          cozyVibeRating: rating
+        };
+
+        // Insert at index 0
+        guestbookNotes.unshift(newNote);
+
+        // Reset form variables
+        document.getElementById('guest-name').value = '';
+        document.getElementById('guest-content').value = '';
+        setGuestbookStar(5);
+
+        renderGuestbook();
+        showToast('📝 따스한 말씀이 방명록 한지에 고이 기록되었습니다.');
+      }
+
+
+      // --- SOCIAL LINKS SHARING ---
+      function copyShareLink(event) {
+        event.preventDefault();
+        const urlStr = window.location.href;
+        navigator.clipboard.writeText(urlStr).then(() => {
+          showToast('🔗 카페 링크 주소가 클립보드에 조용히 복사되었습니다.');
+        }, () => {
+          alert('주소 복사 실패, 브라우저가 클립보드 API를 거절했습니다.');
+        });
+      }
+    </script>
+  </body>
+</html>
